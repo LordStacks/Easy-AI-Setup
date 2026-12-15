@@ -1,0 +1,4630 @@
+{
+ "apps": [
+  {
+   "id": "claude",
+   "kind": "winget",
+   "pkg": "Anthropic.Claude",
+   "name": "Claude",
+   "by": "Anthropic",
+   "cat": "chat",
+   "desc": "Claude for your desktop."
+  },
+  {
+   "id": "chatgpt",
+   "kind": "winget",
+   "pkg": "OpenAI.ChatGPT",
+   "name": "ChatGPT",
+   "by": "OpenAI",
+   "cat": "chat",
+   "desc": "ChatGPT for your desktop, with Codex built in."
+  },
+  {
+   "id": "gemini",
+   "kind": "winget",
+   "pkg": "Google.GeminiDesktop",
+   "name": "Gemini",
+   "by": "Google",
+   "cat": "chat",
+   "desc": "Google's assistant with a global shortcut."
+  },
+  {
+   "id": "copilot",
+   "kind": "winget",
+   "pkg": "Microsoft.Copilot",
+   "name": "Copilot",
+   "by": "Microsoft",
+   "cat": "chat",
+   "desc": "Microsoft's everyday assistant."
+  },
+  {
+   "id": "perplexity",
+   "kind": "winget",
+   "pkg": "Perplexity.Comet",
+   "name": "Comet",
+   "by": "Perplexity",
+   "cat": "chat",
+   "desc": "A web browser with Perplexity's assistant built in."
+  },
+  {
+   "id": "poe",
+   "kind": "winget",
+   "pkg": "Quora.Poe",
+   "name": "Poe",
+   "by": "Quora",
+   "cat": "chat",
+   "desc": "Many AI models under one account."
+  },
+  {
+   "id": "kimi",
+   "kind": "winget",
+   "pkg": "MoonshotAI.Kimi",
+   "name": "Kimi",
+   "by": "Moonshot AI",
+   "cat": "chat",
+   "desc": "Moonshot's assistant for long reading and reasoning."
+  },
+  {
+   "id": "qwen",
+   "kind": "winget",
+   "pkg": "Alibaba.Qwen",
+   "name": "Qwen",
+   "by": "Alibaba",
+   "cat": "chat",
+   "desc": "Alibaba's assistant for the desktop."
+  },
+  {
+   "id": "minimax",
+   "kind": "winget",
+   "pkg": "MiniMax.MiniMaxHub",
+   "name": "MiniMax Hub",
+   "by": "MiniMax",
+   "cat": "chat",
+   "desc": "Text, image, video and voice agents."
+  },
+  {
+   "id": "lmstudio",
+   "kind": "winget",
+   "pkg": "ElementLabs.LMStudio",
+   "name": "LM Studio",
+   "by": "Element Labs",
+   "cat": "local",
+   "desc": "Find, download and chat with local models."
+  },
+  {
+   "id": "jan",
+   "kind": "winget",
+   "pkg": "Jan.Jan",
+   "name": "Jan",
+   "by": "Jan",
+   "cat": "local",
+   "desc": "Open source, offline ChatGPT alternative."
+  },
+  {
+   "id": "gpt4all",
+   "kind": "winget",
+   "pkg": "nomic.gpt4all",
+   "name": "GPT4All",
+   "by": "Nomic AI",
+   "cat": "local",
+   "desc": "Simple local chat. Works without a graphics card."
+  },
+  {
+   "id": "msty",
+   "kind": "winget",
+   "pkg": "CloudStack.Msty",
+   "name": "Msty",
+   "by": "CloudStack",
+   "cat": "local",
+   "desc": "Local and online models side by side."
+  },
+  {
+   "id": "cherry",
+   "kind": "winget",
+   "pkg": "kangfenmao.CherryStudio",
+   "name": "Cherry Studio",
+   "by": "Cherry Studio",
+   "cat": "local",
+   "desc": "One app for local models and dozens of providers."
+  },
+  {
+   "id": "chatbox",
+   "kind": "winget",
+   "pkg": "Bin-Huang.Chatbox",
+   "name": "Chatbox",
+   "by": "Chatbox",
+   "cat": "local",
+   "desc": "Lightweight chat app. Connects to Ollama."
+  },
+  {
+   "id": "lobehub",
+   "kind": "winget",
+   "pkg": "LobeHub.LobeHub",
+   "name": "LobeHub",
+   "by": "LobeHub",
+   "cat": "local",
+   "desc": "Polished chat app with agents and Ollama support."
+  },
+  {
+   "id": "nextchat",
+   "kind": "winget",
+   "pkg": "NextChat.NextChat",
+   "name": "NextChat",
+   "by": "NextChat",
+   "cat": "local",
+   "desc": "Small, fast chat app for many models."
+  },
+  {
+   "id": "ollama-win",
+   "kind": "winget",
+   "pkg": "Ollama.Ollama",
+   "name": "Ollama for Windows",
+   "by": "Ollama",
+   "cat": "local",
+   "desc": "Ollama as a Windows app. Skip this if you use the server apps here: they share port 11434."
+  },
+  {
+   "id": "llamacpp",
+   "kind": "winget",
+   "pkg": "ggml.llamacpp",
+   "name": "llama.cpp",
+   "by": "ggml",
+   "cat": "local",
+   "desc": "The engine behind most local AI, as command-line tools."
+  },
+  {
+   "id": "unsloth",
+   "kind": "winget",
+   "pkg": "UnslothAI.Unsloth",
+   "name": "Unsloth",
+   "by": "Unsloth",
+   "cat": "local",
+   "desc": "Run and fine-tune models on your own graphics card."
+  },
+  {
+   "id": "cursor",
+   "kind": "winget",
+   "pkg": "Anysphere.Cursor",
+   "name": "Cursor",
+   "by": "Anysphere",
+   "cat": "code",
+   "desc": "AI code editor."
+  },
+  {
+   "id": "vscode",
+   "kind": "winget",
+   "pkg": "Microsoft.VisualStudioCode",
+   "name": "VS Code",
+   "by": "Microsoft",
+   "cat": "code",
+   "desc": "The standard editor, with Copilot built in."
+  },
+  {
+   "id": "antigravity",
+   "kind": "winget",
+   "pkg": "Google.Antigravity",
+   "name": "Antigravity",
+   "by": "Google",
+   "cat": "code",
+   "desc": "Google's agent-first development app."
+  },
+  {
+   "id": "antigravity-ide",
+   "kind": "winget",
+   "pkg": "Google.AntigravityIDE",
+   "name": "Antigravity IDE",
+   "by": "Google",
+   "cat": "code",
+   "desc": "Google's AI code editor."
+  },
+  {
+   "id": "devin",
+   "kind": "winget",
+   "pkg": "CognitionAI.DevinDesktop",
+   "name": "Devin",
+   "by": "Cognition",
+   "cat": "code",
+   "desc": "Run and review local and cloud coding agents."
+  },
+  {
+   "id": "kiro",
+   "kind": "winget",
+   "pkg": "Amazon.Kiro",
+   "name": "Kiro",
+   "by": "Amazon",
+   "cat": "code",
+   "desc": "AI editor that works from written specs."
+  },
+  {
+   "id": "zed",
+   "kind": "winget",
+   "pkg": "ZedIndustries.Zed",
+   "name": "Zed",
+   "by": "Zed Industries",
+   "cat": "code",
+   "desc": "Very fast editor with AI and live collaboration."
+  },
+  {
+   "id": "trae",
+   "kind": "winget",
+   "pkg": "ByteDance.Trae",
+   "name": "Trae",
+   "by": "ByteDance",
+   "cat": "code",
+   "desc": "AI code editor."
+  },
+  {
+   "id": "qoder",
+   "kind": "winget",
+   "pkg": "Alibaba.Qoder",
+   "name": "Qoder",
+   "by": "Alibaba",
+   "cat": "code",
+   "desc": "Describe an idea, and agents build it."
+  },
+  {
+   "id": "warp",
+   "kind": "winget",
+   "pkg": "Warp.Warp",
+   "name": "Warp",
+   "by": "Warp",
+   "cat": "code",
+   "desc": "Terminal with AI agents built in."
+  },
+  {
+   "id": "air",
+   "kind": "winget",
+   "pkg": "JetBrains.Air.Preview",
+   "name": "JetBrains Air",
+   "by": "JetBrains",
+   "cat": "code",
+   "desc": "Run several coding agents at once. Preview release."
+  },
+  {
+   "id": "factory",
+   "kind": "winget",
+   "pkg": "FactoryAI.Factory",
+   "name": "Factory",
+   "by": "Factory",
+   "cat": "code",
+   "desc": "Desktop app for Factory's coding agents."
+  },
+  {
+   "id": "opencode-desktop",
+   "kind": "winget",
+   "pkg": "Anomaly.OpenCode.Desktop",
+   "name": "OpenCode Desktop",
+   "by": "Anomaly",
+   "cat": "code",
+   "desc": "Open source coding agent. Works with local models."
+  },
+  {
+   "id": "kimi-code",
+   "kind": "winget",
+   "pkg": "MoonshotAI.KimiCodeDesktop",
+   "name": "Kimi Code",
+   "by": "Moonshot AI",
+   "cat": "code",
+   "desc": "Kimi's coding agent as a desktop app."
+  },
+  {
+   "id": "zcode",
+   "kind": "winget",
+   "pkg": "ZhipuAI.ZCode",
+   "name": "Z Code",
+   "by": "Z.ai",
+   "cat": "code",
+   "desc": "Plan, write and review code with GLM models."
+  },
+  {
+   "id": "minimax-code",
+   "kind": "winget",
+   "pkg": "MiniMax.MiniMaxCode",
+   "name": "MiniMax Code",
+   "by": "MiniMax",
+   "cat": "code",
+   "desc": "Agent teams for coding and repetitive work."
+  },
+  {
+   "id": "codebuddy",
+   "kind": "winget",
+   "pkg": "Tencent.CodeBuddy",
+   "name": "CodeBuddy",
+   "by": "Tencent",
+   "cat": "code",
+   "desc": "Tencent's AI code assistant."
+  },
+  {
+   "id": "replit",
+   "kind": "winget",
+   "pkg": "Replit.Replit",
+   "name": "Replit",
+   "by": "Replit",
+   "cat": "code",
+   "desc": "Build and host apps from a description."
+  },
+  {
+   "id": "tabby",
+   "kind": "winget",
+   "pkg": "TabbyML.Tabby",
+   "name": "Tabby",
+   "by": "TabbyML",
+   "cat": "code",
+   "desc": "Code completion server you host yourself."
+  },
+  {
+   "id": "claude-code",
+   "kind": "winget",
+   "pkg": "Anthropic.ClaudeCode",
+   "name": "Claude Code",
+   "by": "Anthropic",
+   "cat": "cli",
+   "desc": "Anthropic's coding agent in the terminal.",
+   "cmd": "claude"
+  },
+  {
+   "id": "codex",
+   "kind": "npm",
+   "pkg": "@openai/codex",
+   "name": "Codex CLI",
+   "by": "OpenAI",
+   "cat": "cli",
+   "desc": "OpenAI's coding agent in the terminal.",
+   "cmd": "codex"
+  },
+  {
+   "id": "gemini-cli",
+   "kind": "npm",
+   "pkg": "@google/gemini-cli",
+   "name": "Gemini CLI",
+   "by": "Google",
+   "cat": "cli",
+   "desc": "Google's agent in the terminal.",
+   "cmd": "gemini"
+  },
+  {
+   "id": "copilot-cli",
+   "kind": "npm",
+   "pkg": "@github/copilot",
+   "name": "GitHub Copilot CLI",
+   "by": "GitHub",
+   "cat": "cli",
+   "desc": "Copilot's coding agent in the terminal.",
+   "cmd": "copilot"
+  },
+  {
+   "id": "grok-build",
+   "kind": "winget",
+   "pkg": "xAI.GrokBuild",
+   "name": "Grok Build",
+   "by": "xAI",
+   "cat": "cli",
+   "desc": "xAI's coding agent in the terminal.",
+   "cmd": "grok"
+  },
+  {
+   "id": "vibe",
+   "kind": "winget",
+   "pkg": "MistralAI.MistralVibe",
+   "name": "Mistral Vibe",
+   "by": "Mistral AI",
+   "cat": "cli",
+   "desc": "Mistral's coding agent in the terminal.",
+   "cmd": "vibe"
+  },
+  {
+   "id": "qwen-code",
+   "kind": "npm",
+   "pkg": "@qwen-code/qwen-code",
+   "name": "Qwen Code",
+   "by": "Alibaba",
+   "cat": "cli",
+   "desc": "Coding agent tuned for Qwen models.",
+   "cmd": "qwen"
+  },
+  {
+   "id": "kimi-cli",
+   "kind": "winget",
+   "pkg": "MoonshotAI.KimiCodeCLI",
+   "name": "Kimi Code CLI",
+   "by": "Moonshot AI",
+   "cat": "cli",
+   "desc": "Kimi's coding agent in the terminal.",
+   "cmd": "kimi"
+  },
+  {
+   "id": "deepseek",
+   "kind": "winget",
+   "pkg": "DeepSeek.DeepSeekHarness",
+   "name": "DeepSeek Harness",
+   "by": "DeepSeek",
+   "cat": "cli",
+   "desc": "DeepSeek's open source agent."
+  },
+  {
+   "id": "opencode",
+   "kind": "npm",
+   "pkg": "opencode-ai",
+   "name": "OpenCode",
+   "by": "Anomaly",
+   "cat": "cli",
+   "desc": "Open source coding agent. Works with Ollama.",
+   "cmd": "opencode"
+  },
+  {
+   "id": "crush",
+   "kind": "npm",
+   "pkg": "@charmland/crush",
+   "name": "Crush",
+   "by": "Charm",
+   "cat": "cli",
+   "desc": "Good-looking terminal coding agent.",
+   "cmd": "crush"
+  },
+  {
+   "id": "cline",
+   "kind": "npm",
+   "pkg": "cline",
+   "name": "Cline",
+   "by": "Cline",
+   "cat": "cli",
+   "desc": "Coding agent that edits files and runs commands.",
+   "cmd": "cline"
+  },
+  {
+   "id": "kilo",
+   "kind": "npm",
+   "pkg": "@kilocode/cli",
+   "name": "Kilo Code",
+   "by": "Kilo",
+   "cat": "cli",
+   "desc": "Open source coding agent for the terminal.",
+   "cmd": "kilo"
+  },
+  {
+   "id": "amp",
+   "kind": "npm",
+   "pkg": "@ampcode/cli",
+   "name": "Amp",
+   "by": "Amp",
+   "cat": "cli",
+   "desc": "Coding agent for the terminal and editor.",
+   "cmd": "amp"
+  },
+  {
+   "id": "droid",
+   "kind": "npm",
+   "pkg": "droid",
+   "name": "Droid",
+   "by": "Factory",
+   "cat": "cli",
+   "desc": "Factory's coding agent in the terminal.",
+   "cmd": "droid"
+  },
+  {
+   "id": "auggie",
+   "kind": "npm",
+   "pkg": "@augmentcode/auggie",
+   "name": "Auggie",
+   "by": "Augment Code",
+   "cat": "cli",
+   "desc": "Coding agent for large codebases.",
+   "cmd": "auggie"
+  },
+  {
+   "id": "continue",
+   "kind": "npm",
+   "pkg": "@continuedev/cli",
+   "name": "Continue",
+   "by": "Continue",
+   "cat": "cli",
+   "desc": "Open source coding agent.",
+   "cmd": "cn"
+  },
+  {
+   "id": "pi",
+   "kind": "npm",
+   "pkg": "@earendil-works/pi-coding-agent",
+   "name": "Pi",
+   "by": "Earendil Works",
+   "cat": "cli",
+   "desc": "Small, hackable coding agent.",
+   "cmd": "pi"
+  },
+  {
+   "id": "codebuddy-cli",
+   "kind": "npm",
+   "pkg": "@tencent-ai/codebuddy-code",
+   "name": "CodeBuddy CLI",
+   "by": "Tencent",
+   "cat": "cli",
+   "desc": "Tencent's coding agent in the terminal.",
+   "cmd": "codebuddy"
+  },
+  {
+   "id": "aider",
+   "kind": "uv",
+   "pkg": "aider-chat",
+   "name": "Aider",
+   "by": "Aider",
+   "cat": "cli",
+   "desc": "Pair programming in the terminal, built around git.",
+   "cmd": "aider",
+   "python": "3.12"
+  },
+  {
+   "id": "llm",
+   "kind": "uv",
+   "pkg": "llm",
+   "name": "LLM",
+   "by": "Simon Willison",
+   "cat": "cli",
+   "desc": "Run prompts from the command line and log them.",
+   "cmd": "llm"
+  },
+  {
+   "id": "shell-gpt",
+   "kind": "uv",
+   "pkg": "shell-gpt",
+   "name": "ShellGPT",
+   "by": "TheR1D",
+   "cat": "cli",
+   "desc": "Turns plain English into shell commands.",
+   "cmd": "sgpt"
+  },
+  {
+   "id": "interpreter",
+   "kind": "uv",
+   "pkg": "open-interpreter",
+   "name": "Open Interpreter",
+   "by": "Open Interpreter",
+   "cat": "cli",
+   "desc": "Lets a model run code on this PC.",
+   "cmd": "interpreter",
+   "python": "3.11"
+  },
+  {
+   "id": "hf",
+   "kind": "uv",
+   "pkg": "huggingface_hub",
+   "name": "Hugging Face CLI",
+   "by": "Hugging Face",
+   "cat": "cli",
+   "desc": "Download models and datasets from the hub.",
+   "cmd": "hf"
+  },
+  {
+   "id": "openclaw",
+   "kind": "winget",
+   "pkg": "OpenClaw.OpenClawCompanion",
+   "name": "OpenClaw Companion",
+   "by": "OpenClaw",
+   "cat": "agents",
+   "desc": "Tray app for the OpenClaw personal agent."
+  },
+  {
+   "id": "openclaw-cli",
+   "kind": "npm",
+   "pkg": "openclaw",
+   "name": "OpenClaw",
+   "by": "OpenClaw",
+   "cat": "agents",
+   "desc": "Personal agent that connects to your chat apps.",
+   "cmd": "openclaw"
+  },
+  {
+   "id": "openwork",
+   "kind": "winget",
+   "pkg": "DifferentAI.OpenWork",
+   "name": "OpenWork",
+   "by": "Different AI",
+   "cat": "agents",
+   "desc": "Open source desktop agent for office work."
+  },
+  {
+   "id": "aionui",
+   "kind": "winget",
+   "pkg": "iOfficeAI.AionUi",
+   "name": "AionUi",
+   "by": "iOfficeAI",
+   "cat": "agents",
+   "desc": "One window for several command-line agents."
+  },
+  {
+   "id": "bionic",
+   "kind": "winget",
+   "pkg": "ElementLabs.Bionic",
+   "name": "Bionic",
+   "by": "Element Labs",
+   "cat": "agents",
+   "desc": "Agent for open models, from the makers of LM Studio."
+  },
+  {
+   "id": "grokbot",
+   "kind": "winget",
+   "pkg": "xAI.GrokBot",
+   "name": "Grok Bot",
+   "by": "xAI",
+   "cat": "agents",
+   "desc": "Agents that learn your tools and workflows."
+  },
+  {
+   "id": "uitars",
+   "kind": "winget",
+   "pkg": "ByteDance.UI-TARS",
+   "name": "UI-TARS",
+   "by": "ByteDance",
+   "cat": "agents",
+   "desc": "Controls your computer from plain instructions."
+  },
+  {
+   "id": "workbuddy",
+   "kind": "winget",
+   "pkg": "Tencent.WorkBuddy",
+   "name": "WorkBuddy",
+   "by": "Tencent",
+   "cat": "agents",
+   "desc": "Desktop agent for office work."
+  },
+  {
+   "id": "amazon-quick",
+   "kind": "winget",
+   "pkg": "Amazon.Quick",
+   "name": "Amazon Quick",
+   "by": "Amazon",
+   "cat": "agents",
+   "desc": "Work assistant that takes actions for you."
+  },
+  {
+   "id": "n8n",
+   "kind": "docker",
+   "name": "n8n",
+   "by": "n8n",
+   "cat": "agents",
+   "desc": "Visual workflow automation with AI steps.",
+   "images": [
+    "docker.n8n.io/n8nio/n8n:latest",
+    "docker.io/n8nio/n8n:latest"
+   ],
+   "port": 5678,
+   "inner": 5678,
+   "run": "-v n8n_data:/home/node/.n8n",
+   "gb": 1.5,
+   "sub": "n8n",
+   "note": "Create your owner account on the first visit."
+  },
+  {
+   "id": "langflow",
+   "kind": "docker",
+   "name": "Langflow",
+   "by": "Langflow",
+   "cat": "agents",
+   "desc": "Build AI workflows by connecting blocks.",
+   "images": [
+    "docker.io/langflowai/langflow:latest"
+   ],
+   "port": 7860,
+   "inner": 7860,
+   "run": "-v langflow_data:/app/langflow -e LANGFLOW_CONFIG_DIR=/app/langflow",
+   "gb": 4,
+   "login": {
+    "user": "langflow",
+    "file": "/opt/ai/langflow.env",
+    "key": "LANGFLOW_SUPERUSER_PASSWORD"
+   }
+  },
+  {
+   "id": "dify",
+   "kind": "stack",
+   "name": "Dify",
+   "by": "LangGenius",
+   "cat": "agents",
+   "desc": "Full platform for building AI apps and agents.",
+   "port": 8088,
+   "gb": 12,
+   "dir": "/opt/ai/dify",
+   "path": "/install",
+   "note": "Heavy: about a dozen containers. Allow 8 GB of memory."
+  },
+  {
+   "id": "comfyui",
+   "kind": "winget",
+   "pkg": "Comfy.ComfyUI-Desktop",
+   "name": "ComfyUI",
+   "by": "Comfy Org",
+   "cat": "image",
+   "desc": "Node-based image and video generation."
+  },
+  {
+   "id": "pinokio",
+   "kind": "winget",
+   "pkg": "pinokiocomputer.pinokio",
+   "name": "Pinokio",
+   "by": "Pinokio",
+   "cat": "image",
+   "desc": "One-click installs for hundreds more AI projects, including Forge, Fooocus and video tools."
+  },
+  {
+   "id": "upscayl",
+   "kind": "winget",
+   "pkg": "Upscayl.Upscayl",
+   "name": "Upscayl",
+   "by": "Upscayl",
+   "cat": "image",
+   "desc": "Enlarge photos with AI, offline."
+  },
+  {
+   "id": "invokeai",
+   "kind": "docker",
+   "name": "InvokeAI",
+   "by": "Invoke",
+   "cat": "image",
+   "desc": "Image generation studio in the browser.",
+   "images": [
+    "ghcr.io/invoke-ai/invokeai:latest"
+   ],
+   "port": 9090,
+   "inner": 9090,
+   "run": "--gpus all -v invokeai-data:/invokeai",
+   "gb": 14,
+   "needsGpu": true,
+   "note": "Create the administrator account right after installing."
+  },
+  {
+   "id": "wispr",
+   "kind": "winget",
+   "pkg": "WisprFlow.WisprFlow",
+   "name": "Wispr Flow",
+   "by": "Wispr",
+   "cat": "voice",
+   "desc": "Dictate into any app."
+  },
+  {
+   "id": "typewhisper",
+   "kind": "winget",
+   "pkg": "TypeWhisper.TypeWhisper",
+   "name": "TypeWhisper",
+   "by": "TypeWhisper",
+   "cat": "voice",
+   "desc": "Speech to text with AI clean-up."
+  },
+  {
+   "id": "granola",
+   "kind": "winget",
+   "pkg": "Granola.Granola",
+   "name": "Granola",
+   "by": "Granola",
+   "cat": "voice",
+   "desc": "AI notes for meetings."
+  },
+  {
+   "id": "kokoro",
+   "kind": "docker",
+   "name": "Kokoro TTS",
+   "by": "remsky",
+   "cat": "voice",
+   "desc": "Natural text to speech, with a web page and API.",
+   "images": [
+    "ghcr.io/remsky/kokoro-fastapi-cpu:latest"
+   ],
+   "port": 8880,
+   "inner": 8880,
+   "run": "",
+   "gb": 5,
+   "path": "/web"
+  },
+  {
+   "id": "whisper",
+   "kind": "docker",
+   "name": "Whisper server",
+   "by": "ahmetoner",
+   "cat": "voice",
+   "desc": "Speech to text API for other apps to use.",
+   "images": [
+    "docker.io/onerahmet/openai-whisper-asr-webservice:latest"
+   ],
+   "port": 9000,
+   "inner": 9000,
+   "run": "-e ASR_ENGINE=faster_whisper -e ASR_MODEL=base -v whisper_cache:/root/.cache",
+   "gb": 4,
+   "path": "/docs"
+  },
+  {
+   "id": "open-webui",
+   "kind": "docker",
+   "name": "Open WebUI",
+   "by": "Open WebUI",
+   "cat": "web",
+   "desc": "The best all-round chat page for your Ollama models.",
+   "images": [
+    "ghcr.io/open-webui/open-webui:main",
+    "ghcr.io/open-webui/open-webui:latest"
+   ],
+   "port": 3000,
+   "inner": 8080,
+   "run": "-v open-webui:/app/backend/data -e OLLAMA_BASE_URL=http://host.docker.internal:11434",
+   "gb": 5,
+   "ollama": true,
+   "sub": "ollama",
+   "note": "The first account you create becomes the admin."
+  },
+  {
+   "id": "odysseus",
+   "kind": "stack",
+   "name": "Odysseus",
+   "by": "Odysseus",
+   "cat": "web",
+   "desc": "Self-hosted AI workspace with research and memory.",
+   "port": 7000,
+   "gb": 6,
+   "dir": "/opt/odysseus",
+   "ollama": true,
+   "sub": "odysseus",
+   "login": {
+    "user": "admin",
+    "file": "/opt/odysseus/.env",
+    "key": "ODYSSEUS_ADMIN_PASSWORD"
+   }
+  },
+  {
+   "id": "anythingllm",
+   "kind": "docker",
+   "name": "AnythingLLM",
+   "by": "Mintplex Labs",
+   "cat": "web",
+   "desc": "Chat with your own documents.",
+   "images": [
+    "docker.io/mintplexlabs/anythingllm:latest"
+   ],
+   "port": 3001,
+   "inner": 3001,
+   "run": "--cap-add SYS_ADMIN -e STORAGE_DIR=/app/server/storage -v anythingllm_data:/app/server/storage",
+   "gb": 4,
+   "ollama": true
+  },
+  {
+   "id": "librechat",
+   "kind": "stack",
+   "name": "LibreChat",
+   "by": "LibreChat",
+   "cat": "web",
+   "desc": "ChatGPT-style page for many providers, with accounts.",
+   "port": 3080,
+   "gb": 6,
+   "dir": "/opt/ai/librechat",
+   "ollama": true,
+   "note": "Register on the first visit. That account becomes the admin."
+  },
+  {
+   "id": "vane",
+   "kind": "docker",
+   "name": "Vane",
+   "by": "ItzCrazyKns",
+   "cat": "web",
+   "desc": "Private answer engine, formerly Perplexica.",
+   "images": [
+    "docker.io/itzcrazykns1337/vane:latest"
+   ],
+   "port": 3002,
+   "inner": 3000,
+   "run": "-v vane-data:/home/vane/data",
+   "gb": 3,
+   "ollama": true
+  },
+  {
+   "id": "open-notebook",
+   "kind": "stack",
+   "name": "Open Notebook",
+   "by": "lfnovo",
+   "cat": "web",
+   "desc": "Self-hosted alternative to NotebookLM.",
+   "port": 8502,
+   "gb": 4,
+   "dir": "/opt/ai/open-notebook",
+   "ollama": true,
+   "login": {
+    "user": "",
+    "file": "/opt/ai/open-notebook/.env",
+    "key": "OPEN_NOTEBOOK_PASSWORD"
+   }
+  },
+  {
+   "id": "khoj",
+   "kind": "stack",
+   "name": "Khoj",
+   "by": "Khoj AI",
+   "cat": "web",
+   "desc": "Second brain that searches your notes and the web.",
+   "port": 42110,
+   "gb": 9,
+   "dir": "/opt/ai/khoj",
+   "ollama": true,
+   "login": {
+    "user": "admin@localhost.local",
+    "file": "/opt/ai/khoj/.env",
+    "key": "KHOJ_PW"
+   }
+  },
+  {
+   "id": "sillytavern",
+   "kind": "docker",
+   "name": "SillyTavern",
+   "by": "SillyTavern",
+   "cat": "web",
+   "desc": "Character chat and roleplay.",
+   "images": [
+    "ghcr.io/sillytavern/sillytavern:latest"
+   ],
+   "port": 8010,
+   "inner": 8000,
+   "run": "-e NODE_ENV=production -v sillytavern_config:/home/node/app/config -v sillytavern_data:/home/node/app/data",
+   "gb": 1.5,
+   "ollama": true
+  },
+  {
+   "id": "localai",
+   "kind": "docker",
+   "name": "LocalAI",
+   "by": "LocalAI",
+   "cat": "web",
+   "desc": "OpenAI-compatible server for text, images and audio.",
+   "images": [
+    "docker.io/localai/localai:latest"
+   ],
+   "port": 8089,
+   "inner": 8080,
+   "run": "-v localai_models:/models -v localai_backends:/backends -v localai_data:/data -v localai_config:/configuration",
+   "gb": 3
+  }
+ ],
+ "models": [
+  {
+   "name": "flint-1.1",
+   "by": "",
+   "sizes": [],
+   "tags": [
+    "tools",
+    "thinking"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "molmo3",
+   "by": "Allen Institute (AI2)",
+   "sizes": [
+    "4b",
+    "8b"
+   ],
+   "tags": [
+    "vision"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "medgemma2",
+   "by": "Google",
+   "sizes": [
+    "e4b",
+    "26b"
+   ],
+   "tags": [
+    "vision",
+    "tools",
+    "thinking",
+    "audio"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "ergo",
+   "by": "",
+   "sizes": [],
+   "tags": [
+    "tools",
+    "thinking"
+   ],
+   "cloud": true,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "glm-5.4",
+   "by": "Z.ai",
+   "sizes": [],
+   "tags": [
+    "vision",
+    "tools",
+    "thinking"
+   ],
+   "cloud": true,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "inkling-2-mini",
+   "by": "",
+   "sizes": [],
+   "tags": [
+    "vision",
+    "tools",
+    "thinking"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "hy4",
+   "by": "Tencent",
+   "sizes": [],
+   "tags": [
+    "vision",
+    "tools",
+    "thinking"
+   ],
+   "cloud": true,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "inkling-2-small",
+   "by": "",
+   "sizes": [],
+   "tags": [
+    "vision",
+    "tools",
+    "thinking"
+   ],
+   "cloud": true,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "ripple-preview",
+   "by": "",
+   "sizes": [
+    "65b"
+   ],
+   "tags": [
+    "tools",
+    "thinking"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "autotrust-jev",
+   "by": "",
+   "sizes": [
+    "9b",
+    "35b"
+   ],
+   "tags": [
+    "vision",
+    "decision"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "kimi-k3.1-pro",
+   "by": "Moonshot AI",
+   "sizes": [],
+   "tags": [
+    "vision",
+    "tools",
+    "thinking"
+   ],
+   "cloud": true,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "pplx-decider-flash",
+   "by": "Perplexity",
+   "sizes": [
+    "4b"
+   ],
+   "tags": [
+    "vision",
+    "decision"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "mimo-v2.6",
+   "by": "Xiaomi",
+   "sizes": [
+    "9b"
+   ],
+   "tags": [
+    "vision",
+    "tools",
+    "thinking"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "lfm3",
+   "by": "Liquid AI",
+   "sizes": [
+    "1.7b"
+   ],
+   "tags": [
+    "tools",
+    "thinking"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "lfm3-audio",
+   "by": "Liquid AI",
+   "sizes": [
+    "2b"
+   ],
+   "tags": [
+    "vision",
+    "tools",
+    "audio"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "lfm3-omni",
+   "by": "Liquid AI",
+   "sizes": [
+    "2b"
+   ],
+   "tags": [
+    "vision",
+    "tools",
+    "audio"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "lfm3-vl",
+   "by": "Liquid AI",
+   "sizes": [
+    "2b"
+   ],
+   "tags": [
+    "vision",
+    "tools",
+    "thinking"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "d3",
+   "by": "",
+   "sizes": [
+    "2b",
+    "4b",
+    "9b",
+    "27b"
+   ],
+   "tags": [
+    "vision",
+    "decision"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "phonon",
+   "by": "",
+   "sizes": [],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "minimax-m3.1-flash",
+   "by": "MiniMax",
+   "sizes": [],
+   "tags": [
+    "vision",
+    "tools",
+    "thinking"
+   ],
+   "cloud": true,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "flint",
+   "by": "",
+   "sizes": [
+    "40b"
+   ],
+   "tags": [
+    "tools",
+    "thinking"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "d1-omni",
+   "by": "",
+   "sizes": [
+    "600m",
+    "2b"
+   ],
+   "tags": [
+    "vision",
+    "decision",
+    "audio"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "bonsai-2",
+   "by": "",
+   "sizes": [
+    "2b",
+    "4b",
+    "9b",
+    "27b"
+   ],
+   "tags": [
+    "vision",
+    "tools",
+    "thinking"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "beam",
+   "by": "",
+   "sizes": [],
+   "tags": [
+    "tools",
+    "thinking"
+   ],
+   "cloud": true,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "muse-spark-open",
+   "by": "Meta",
+   "sizes": [],
+   "tags": [
+    "vision",
+    "tools",
+    "thinking"
+   ],
+   "cloud": true,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "pplx-decider",
+   "by": "Perplexity",
+   "sizes": [
+    "27b"
+   ],
+   "tags": [
+    "vision",
+    "decision"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "d1",
+   "by": "",
+   "sizes": [
+    "2b",
+    "3b"
+   ],
+   "tags": [
+    "vision",
+    "decision"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "kev",
+   "by": "",
+   "sizes": [],
+   "tags": [
+    "decision"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "nimble-v3",
+   "by": "",
+   "sizes": [
+    "9b"
+   ],
+   "tags": [
+    "tools",
+    "decision",
+    "thinking"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "nemotron-3.5-bolt",
+   "by": "NVIDIA",
+   "sizes": [
+    "e4b"
+   ],
+   "tags": [
+    "vision",
+    "tools",
+    "thinking",
+    "audio"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "mistral-large-4",
+   "by": "Mistral AI",
+   "sizes": [],
+   "tags": [
+    "vision",
+    "tools",
+    "thinking"
+   ],
+   "cloud": true,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "embeddinggemma-2",
+   "by": "Google",
+   "sizes": [
+    "270m",
+    "440m",
+    "570m",
+    "740m"
+   ],
+   "tags": [
+    "vision",
+    "embedding",
+    "audio"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "strands-decider",
+   "by": "Amazon",
+   "sizes": [
+    "2b"
+   ],
+   "tags": [
+    "decision"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "clef-flash",
+   "by": "",
+   "sizes": [
+    "9b"
+   ],
+   "tags": [
+    "vision",
+    "decision"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "clef",
+   "by": "",
+   "sizes": [
+    "27b"
+   ],
+   "tags": [
+    "vision",
+    "decision"
+   ],
+   "cloud": true,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "laya",
+   "by": "",
+   "sizes": [],
+   "tags": [
+    "embedding",
+    "decision"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "tev1",
+   "by": "",
+   "sizes": [
+    "0.8b",
+    "4b"
+   ],
+   "tags": [
+    "tools",
+    "decision",
+    "thinking"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "nimble",
+   "by": "",
+   "sizes": [
+    "9b"
+   ],
+   "tags": [
+    "tools",
+    "decision",
+    "thinking"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "nemotron-3.5-super",
+   "by": "NVIDIA",
+   "sizes": [
+    "120b"
+   ],
+   "tags": [
+    "vision",
+    "tools",
+    "thinking"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "mimo-v2.6-flash",
+   "by": "Xiaomi",
+   "sizes": [],
+   "tags": [
+    "vision",
+    "tools",
+    "thinking"
+   ],
+   "cloud": true,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "mimo-v2.6-pro",
+   "by": "Xiaomi",
+   "sizes": [],
+   "tags": [
+    "vision",
+    "tools",
+    "thinking"
+   ],
+   "cloud": true,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "deepseek-v4.1-flash",
+   "by": "DeepSeek",
+   "sizes": [],
+   "tags": [
+    "vision",
+    "tools",
+    "thinking"
+   ],
+   "cloud": true,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "qwen3.8-flash-next",
+   "by": "Alibaba",
+   "sizes": [],
+   "tags": [
+    "vision",
+    "tools",
+    "thinking"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "glm-5.3-flash",
+   "by": "Z.ai",
+   "sizes": [],
+   "tags": [
+    "vision",
+    "tools",
+    "thinking"
+   ],
+   "cloud": true,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "qwen4",
+   "by": "Alibaba",
+   "sizes": [],
+   "tags": [
+    "vision",
+    "tools",
+    "thinking"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "ornith-1.5",
+   "by": "",
+   "sizes": [
+    "9b",
+    "35b",
+    "122b",
+    "397b"
+   ],
+   "tags": [
+    "vision",
+    "tools",
+    "thinking"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "glm-5.3",
+   "by": "Z.ai",
+   "sizes": [],
+   "tags": [
+    "tools",
+    "thinking"
+   ],
+   "cloud": true,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "granite4.2",
+   "by": "IBM",
+   "sizes": [
+    "3b",
+    "8b",
+    "30b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "qwen3.8",
+   "by": "Alibaba",
+   "sizes": [
+    "27b"
+   ],
+   "tags": [
+    "vision",
+    "tools",
+    "thinking"
+   ],
+   "cloud": false,
+   "feat": true,
+   "pick": "27b"
+  },
+  {
+   "name": "nemotron-3.5-lightning",
+   "by": "NVIDIA",
+   "sizes": [
+    "30b"
+   ],
+   "tags": [
+    "tools",
+    "thinking"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "muse-glimmer",
+   "by": "Meta",
+   "sizes": [
+    "30b"
+   ],
+   "tags": [
+    "vision",
+    "tools",
+    "thinking"
+   ],
+   "cloud": false,
+   "feat": true,
+   "pick": "30b"
+  },
+  {
+   "name": "kimi-k3",
+   "by": "Moonshot AI",
+   "sizes": [],
+   "tags": [
+    "vision",
+    "tools",
+    "thinking"
+   ],
+   "cloud": true,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "laguna-s-2.1",
+   "by": "",
+   "sizes": [],
+   "tags": [
+    "tools",
+    "thinking"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "laguna-xs-2.1",
+   "by": "",
+   "sizes": [],
+   "tags": [
+    "tools",
+    "thinking"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "ornith",
+   "by": "",
+   "sizes": [
+    "9b",
+    "35b"
+   ],
+   "tags": [
+    "tools",
+    "thinking"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "north-mini-code-1.0",
+   "by": "Cohere",
+   "sizes": [],
+   "tags": [
+    "tools",
+    "thinking"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "glm-5.2",
+   "by": "Z.ai",
+   "sizes": [],
+   "tags": [
+    "tools",
+    "thinking"
+   ],
+   "cloud": true,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "kimi-k2.7-code",
+   "by": "Moonshot AI",
+   "sizes": [],
+   "tags": [
+    "vision",
+    "tools",
+    "thinking"
+   ],
+   "cloud": true,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "nemotron-3-ultra",
+   "by": "NVIDIA",
+   "sizes": [],
+   "tags": [
+    "tools",
+    "thinking"
+   ],
+   "cloud": true,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "lfm2.5",
+   "by": "Liquid AI",
+   "sizes": [
+    "8b",
+    "24b"
+   ],
+   "tags": [
+    "tools",
+    "thinking"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "minimax-m3",
+   "by": "MiniMax",
+   "sizes": [],
+   "tags": [
+    "vision",
+    "tools",
+    "thinking"
+   ],
+   "cloud": true,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "minicpm-v4.5",
+   "by": "OpenBMB",
+   "sizes": [
+    "8b"
+   ],
+   "tags": [
+    "vision"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "minicpm-v4.6",
+   "by": "OpenBMB",
+   "sizes": [
+    "1b"
+   ],
+   "tags": [
+    "vision"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "granite4.1-guardian",
+   "by": "IBM",
+   "sizes": [
+    "8b"
+   ],
+   "tags": [
+    "tools",
+    "thinking"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "mistral-medium-3.5",
+   "by": "Mistral AI",
+   "sizes": [
+    "128b"
+   ],
+   "tags": [
+    "vision",
+    "tools",
+    "thinking"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "granite4.1",
+   "by": "IBM",
+   "sizes": [
+    "3b",
+    "8b",
+    "30b"
+   ],
+   "tags": [
+    "tools"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "nemotron3",
+   "by": "NVIDIA",
+   "sizes": [
+    "33b"
+   ],
+   "tags": [
+    "vision",
+    "tools",
+    "thinking",
+    "audio"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "deepseek-v4-pro",
+   "by": "DeepSeek",
+   "sizes": [],
+   "tags": [
+    "tools",
+    "thinking"
+   ],
+   "cloud": true,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "laguna-xs.2",
+   "by": "",
+   "sizes": [],
+   "tags": [
+    "tools",
+    "thinking"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "qwen3.6",
+   "by": "Alibaba",
+   "sizes": [
+    "27b",
+    "35b"
+   ],
+   "tags": [
+    "vision",
+    "tools",
+    "thinking"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "medgemma1.5",
+   "by": "Google",
+   "sizes": [
+    "4b"
+   ],
+   "tags": [
+    "vision"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "medgemma",
+   "by": "Google",
+   "sizes": [
+    "4b",
+    "27b"
+   ],
+   "tags": [
+    "vision"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "kimi-k2.6",
+   "by": "Moonshot AI",
+   "sizes": [],
+   "tags": [
+    "vision",
+    "tools",
+    "thinking"
+   ],
+   "cloud": true,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "nemotron-cascade-2",
+   "by": "NVIDIA",
+   "sizes": [
+    "30b"
+   ],
+   "tags": [
+    "tools",
+    "thinking"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "gemma4",
+   "by": "Google",
+   "sizes": [
+    "e2b",
+    "e4b",
+    "12b",
+    "26b",
+    "31b"
+   ],
+   "tags": [
+    "vision",
+    "tools",
+    "thinking",
+    "audio"
+   ],
+   "cloud": true,
+   "feat": true,
+   "pick": "31b"
+  },
+  {
+   "name": "lfm2",
+   "by": "Liquid AI",
+   "sizes": [
+    "24b"
+   ],
+   "tags": [
+    "tools"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "nemotron-3-super",
+   "by": "NVIDIA",
+   "sizes": [
+    "120b"
+   ],
+   "tags": [
+    "tools",
+    "thinking"
+   ],
+   "cloud": true,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "qwen3.5",
+   "by": "Alibaba",
+   "sizes": [
+    "0.8b",
+    "2b",
+    "4b",
+    "9b",
+    "27b",
+    "35b",
+    "122b"
+   ],
+   "tags": [
+    "vision",
+    "tools",
+    "thinking"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "glm-ocr",
+   "by": "Z.ai",
+   "sizes": [],
+   "tags": [
+    "vision",
+    "tools"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "lfm2.5-thinking",
+   "by": "Liquid AI",
+   "sizes": [
+    "1.2b"
+   ],
+   "tags": [
+    "tools",
+    "thinking"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "glm-4.7-flash",
+   "by": "Z.ai",
+   "sizes": [],
+   "tags": [
+    "tools",
+    "thinking"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "translategemma",
+   "by": "Google",
+   "sizes": [
+    "4b",
+    "12b",
+    "27b"
+   ],
+   "tags": [
+    "vision"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "functiongemma",
+   "by": "Google",
+   "sizes": [
+    "270m"
+   ],
+   "tags": [
+    "tools"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "olmo-3.1",
+   "by": "Allen Institute (AI2)",
+   "sizes": [
+    "32b"
+   ],
+   "tags": [
+    "tools",
+    "thinking"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "nemotron-3-nano",
+   "by": "NVIDIA",
+   "sizes": [
+    "4b",
+    "30b"
+   ],
+   "tags": [
+    "tools",
+    "thinking"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "olmo-3",
+   "by": "Allen Institute (AI2)",
+   "sizes": [
+    "7b",
+    "32b"
+   ],
+   "tags": [
+    "tools",
+    "thinking"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "nomic-embed-text-v2-moe",
+   "by": "Nomic AI",
+   "sizes": [],
+   "tags": [
+    "embedding"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "devstral-small-2",
+   "by": "Mistral AI",
+   "sizes": [
+    "24b"
+   ],
+   "tags": [
+    "vision",
+    "tools"
+   ],
+   "cloud": false,
+   "feat": true,
+   "pick": "24b"
+  },
+  {
+   "name": "rnj-1",
+   "by": "Essential AI",
+   "sizes": [
+    "8b"
+   ],
+   "tags": [
+    "tools"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "devstral-2",
+   "by": "Mistral AI",
+   "sizes": [
+    "123b"
+   ],
+   "tags": [
+    "tools"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "ministral-3",
+   "by": "Mistral AI",
+   "sizes": [
+    "3b",
+    "8b",
+    "14b"
+   ],
+   "tags": [
+    "vision",
+    "tools"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "deepseek-ocr",
+   "by": "DeepSeek",
+   "sizes": [
+    "3b"
+   ],
+   "tags": [
+    "vision"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "cogito-2.1",
+   "by": "Deep Cogito",
+   "sizes": [
+    "671b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "gpt-oss-safeguard",
+   "by": "OpenAI",
+   "sizes": [
+    "20b",
+    "120b"
+   ],
+   "tags": [
+    "tools",
+    "thinking"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "granite4",
+   "by": "IBM",
+   "sizes": [
+    "350m",
+    "1b",
+    "3b"
+   ],
+   "tags": [
+    "tools"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "qwen3-embedding",
+   "by": "Alibaba",
+   "sizes": [
+    "0.6b",
+    "4b",
+    "8b"
+   ],
+   "tags": [
+    "embedding"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "qwen3-vl",
+   "by": "Alibaba",
+   "sizes": [
+    "2b",
+    "4b",
+    "8b",
+    "30b",
+    "32b",
+    "235b"
+   ],
+   "tags": [
+    "vision",
+    "tools",
+    "thinking"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "qwen3-next",
+   "by": "Alibaba",
+   "sizes": [
+    "80b"
+   ],
+   "tags": [
+    "tools",
+    "thinking"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "embeddinggemma",
+   "by": "Google",
+   "sizes": [
+    "300m"
+   ],
+   "tags": [
+    "embedding"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "deepseek-v3.1",
+   "by": "DeepSeek",
+   "sizes": [
+    "671b"
+   ],
+   "tags": [
+    "tools",
+    "thinking"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "gpt-oss",
+   "by": "OpenAI",
+   "sizes": [
+    "20b",
+    "120b"
+   ],
+   "tags": [
+    "tools",
+    "thinking"
+   ],
+   "cloud": true,
+   "feat": true,
+   "pick": "120b"
+  },
+  {
+   "name": "qwen3-coder",
+   "by": "Alibaba",
+   "sizes": [
+    "30b",
+    "480b"
+   ],
+   "tags": [
+    "tools"
+   ],
+   "cloud": false,
+   "feat": true,
+   "pick": "30b"
+  },
+  {
+   "name": "mistral-small3.2",
+   "by": "Mistral AI",
+   "sizes": [
+    "24b"
+   ],
+   "tags": [
+    "vision",
+    "tools"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "gemma3n",
+   "by": "Google",
+   "sizes": [
+    "e2b",
+    "e4b"
+   ],
+   "tags": [
+    "vision"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "magistral",
+   "by": "Mistral AI",
+   "sizes": [
+    "24b"
+   ],
+   "tags": [
+    "tools",
+    "thinking"
+   ],
+   "cloud": false,
+   "feat": true,
+   "pick": "24b"
+  },
+  {
+   "name": "devstral",
+   "by": "Mistral AI",
+   "sizes": [
+    "24b"
+   ],
+   "tags": [
+    "tools"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "qwen2.5vl",
+   "by": "Alibaba",
+   "sizes": [
+    "3b",
+    "7b",
+    "32b",
+    "72b"
+   ],
+   "tags": [
+    "vision"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "phi4-reasoning",
+   "by": "Microsoft",
+   "sizes": [
+    "14b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "phi4-mini-reasoning",
+   "by": "Microsoft",
+   "sizes": [
+    "3.8b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "qwen3",
+   "by": "Alibaba",
+   "sizes": [
+    "0.6b",
+    "1.7b",
+    "4b",
+    "8b",
+    "14b",
+    "30b",
+    "32b",
+    "235b"
+   ],
+   "tags": [
+    "tools",
+    "thinking"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "granite3.3",
+   "by": "IBM",
+   "sizes": [
+    "2b",
+    "8b"
+   ],
+   "tags": [
+    "tools"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "deepcoder",
+   "by": "Agentica",
+   "sizes": [
+    "1.5b",
+    "14b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "mistral-small3.1",
+   "by": "Mistral AI",
+   "sizes": [
+    "24b"
+   ],
+   "tags": [
+    "vision",
+    "tools"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "cogito",
+   "by": "Deep Cogito",
+   "sizes": [
+    "3b",
+    "8b",
+    "14b",
+    "32b",
+    "70b"
+   ],
+   "tags": [
+    "tools"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "llama4",
+   "by": "Meta",
+   "sizes": [
+    "16x17b",
+    "128x17b"
+   ],
+   "tags": [
+    "vision",
+    "tools"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "exaone-deep",
+   "by": "LG AI Research",
+   "sizes": [
+    "2.4b",
+    "7.8b",
+    "32b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": true,
+   "pick": "32b"
+  },
+  {
+   "name": "command-a",
+   "by": "Cohere",
+   "sizes": [
+    "111b"
+   ],
+   "tags": [
+    "tools"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "gemma3",
+   "by": "Google",
+   "sizes": [
+    "270m",
+    "1b",
+    "4b",
+    "12b",
+    "27b"
+   ],
+   "tags": [
+    "vision"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "command-r7b-arabic",
+   "by": "Cohere",
+   "sizes": [
+    "7b"
+   ],
+   "tags": [
+    "tools"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "granite3.2-vision",
+   "by": "IBM",
+   "sizes": [
+    "2b"
+   ],
+   "tags": [
+    "vision",
+    "tools"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "phi4-mini",
+   "by": "Microsoft",
+   "sizes": [
+    "3.8b"
+   ],
+   "tags": [
+    "tools"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "granite3.2",
+   "by": "IBM",
+   "sizes": [
+    "2b",
+    "8b"
+   ],
+   "tags": [
+    "tools"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "r1-1776",
+   "by": "Perplexity",
+   "sizes": [
+    "70b",
+    "671b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "deepscaler",
+   "by": "",
+   "sizes": [
+    "1.5b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "qwen3-coder-next",
+   "by": "Alibaba",
+   "sizes": [],
+   "tags": [
+    "tools"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "openthinker",
+   "by": "",
+   "sizes": [
+    "7b",
+    "32b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "deepseek-r1",
+   "by": "DeepSeek",
+   "sizes": [
+    "1.5b",
+    "7b",
+    "8b",
+    "14b",
+    "32b",
+    "70b",
+    "671b"
+   ],
+   "tags": [
+    "tools",
+    "thinking"
+   ],
+   "cloud": false,
+   "feat": true,
+   "pick": "70b"
+  },
+  {
+   "name": "olmo2",
+   "by": "Allen Institute (AI2)",
+   "sizes": [
+    "7b",
+    "13b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "command-r7b",
+   "by": "Cohere",
+   "sizes": [
+    "7b"
+   ],
+   "tags": [
+    "tools"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "deepseek-v3",
+   "by": "DeepSeek",
+   "sizes": [
+    "671b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "phi4",
+   "by": "Microsoft",
+   "sizes": [
+    "14b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": true,
+   "pick": "14b"
+  },
+  {
+   "name": "dolphin3",
+   "by": "Cognitive Computations",
+   "sizes": [
+    "8b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "smallthinker",
+   "by": "",
+   "sizes": [
+    "3b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "granite3.1-dense",
+   "by": "IBM",
+   "sizes": [
+    "2b",
+    "8b"
+   ],
+   "tags": [
+    "tools"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "granite3.1-moe",
+   "by": "IBM",
+   "sizes": [
+    "1b",
+    "3b"
+   ],
+   "tags": [
+    "tools"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "falcon3",
+   "by": "TII",
+   "sizes": [
+    "1b",
+    "3b",
+    "7b",
+    "10b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": true,
+   "pick": "10b"
+  },
+  {
+   "name": "granite-embedding",
+   "by": "IBM",
+   "sizes": [
+    "30m",
+    "278m"
+   ],
+   "tags": [
+    "embedding"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "exaone3.5",
+   "by": "LG AI Research",
+   "sizes": [
+    "2.4b",
+    "7.8b",
+    "32b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": true,
+   "pick": "32b"
+  },
+  {
+   "name": "llama3.3",
+   "by": "Meta",
+   "sizes": [
+    "70b"
+   ],
+   "tags": [
+    "tools"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "snowflake-arctic-embed2",
+   "by": "Snowflake",
+   "sizes": [
+    "568m"
+   ],
+   "tags": [
+    "embedding"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "sailor2",
+   "by": "Sea AI Lab",
+   "sizes": [
+    "1b",
+    "8b",
+    "20b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "qwq",
+   "by": "Alibaba",
+   "sizes": [
+    "32b"
+   ],
+   "tags": [
+    "tools"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "marco-o1",
+   "by": "Alibaba",
+   "sizes": [
+    "7b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "tulu3",
+   "by": "Allen Institute (AI2)",
+   "sizes": [
+    "8b",
+    "70b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "athene-v2",
+   "by": "Nexusflow",
+   "sizes": [
+    "72b"
+   ],
+   "tags": [
+    "tools"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "opencoder",
+   "by": "OpenCoder",
+   "sizes": [
+    "1.5b",
+    "8b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "llama3.2-vision",
+   "by": "Meta",
+   "sizes": [
+    "11b",
+    "90b"
+   ],
+   "tags": [
+    "vision"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "smollm2",
+   "by": "Hugging Face",
+   "sizes": [
+    "135m",
+    "360m",
+    "1.7b"
+   ],
+   "tags": [
+    "tools"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "granite3-guardian",
+   "by": "IBM",
+   "sizes": [
+    "2b",
+    "8b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "aya-expanse",
+   "by": "Cohere",
+   "sizes": [
+    "8b",
+    "32b"
+   ],
+   "tags": [
+    "tools"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "granite3-dense",
+   "by": "IBM",
+   "sizes": [
+    "2b",
+    "8b"
+   ],
+   "tags": [
+    "tools"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "granite3-moe",
+   "by": "IBM",
+   "sizes": [
+    "1b",
+    "3b"
+   ],
+   "tags": [
+    "tools"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "nemotron",
+   "by": "NVIDIA",
+   "sizes": [
+    "70b"
+   ],
+   "tags": [
+    "tools"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "shieldgemma",
+   "by": "Google",
+   "sizes": [
+    "2b",
+    "9b",
+    "27b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "llama-guard3",
+   "by": "Meta",
+   "sizes": [
+    "1b",
+    "8b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "llama3.2",
+   "by": "Meta",
+   "sizes": [
+    "1b",
+    "3b"
+   ],
+   "tags": [
+    "tools"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "qwen2.5-coder",
+   "by": "Alibaba",
+   "sizes": [
+    "0.5b",
+    "1.5b",
+    "3b",
+    "7b",
+    "14b",
+    "32b"
+   ],
+   "tags": [
+    "tools"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "solar-pro",
+   "by": "Upstage",
+   "sizes": [
+    "22b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "nemotron-mini",
+   "by": "NVIDIA",
+   "sizes": [
+    "4b"
+   ],
+   "tags": [
+    "tools"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "qwen2.5",
+   "by": "Alibaba",
+   "sizes": [
+    "0.5b",
+    "1.5b",
+    "3b",
+    "7b",
+    "14b",
+    "32b",
+    "72b"
+   ],
+   "tags": [
+    "tools"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "bespoke-minicheck",
+   "by": "Bespoke Labs",
+   "sizes": [
+    "7b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "mistral-small",
+   "by": "Mistral AI",
+   "sizes": [
+    "22b",
+    "24b"
+   ],
+   "tags": [
+    "tools"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "reader-lm",
+   "by": "Jina AI",
+   "sizes": [
+    "0.5b",
+    "1.5b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "minicpm-v",
+   "by": "OpenBMB",
+   "sizes": [
+    "8b"
+   ],
+   "tags": [
+    "vision"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "deepseek-v2.5",
+   "by": "DeepSeek",
+   "sizes": [
+    "236b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "reflection",
+   "by": "",
+   "sizes": [
+    "70b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "yi-coder",
+   "by": "01.AI",
+   "sizes": [
+    "1.5b",
+    "9b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "qwen2-math",
+   "by": "Alibaba",
+   "sizes": [
+    "1.5b",
+    "7b",
+    "72b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "hermes3",
+   "by": "Nous Research",
+   "sizes": [
+    "3b",
+    "8b",
+    "70b",
+    "405b"
+   ],
+   "tags": [
+    "tools"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "phi3.5",
+   "by": "Microsoft",
+   "sizes": [
+    "3.8b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "smollm",
+   "by": "Hugging Face",
+   "sizes": [
+    "135m",
+    "360m",
+    "1.7b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "bge-large",
+   "by": "BAAI",
+   "sizes": [
+    "335m"
+   ],
+   "tags": [
+    "embedding"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "paraphrase-multilingual",
+   "by": "",
+   "sizes": [
+    "278m"
+   ],
+   "tags": [
+    "embedding"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "bge-m3",
+   "by": "BAAI",
+   "sizes": [
+    "567m"
+   ],
+   "tags": [
+    "embedding"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "mistral-large",
+   "by": "Mistral AI",
+   "sizes": [
+    "123b"
+   ],
+   "tags": [
+    "tools"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "llama3.1",
+   "by": "Meta",
+   "sizes": [
+    "8b",
+    "70b",
+    "405b"
+   ],
+   "tags": [
+    "tools"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "nuextract",
+   "by": "NuMind",
+   "sizes": [
+    "3.8b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "mistral-nemo",
+   "by": "Mistral AI",
+   "sizes": [
+    "12b"
+   ],
+   "tags": [
+    "tools"
+   ],
+   "cloud": false,
+   "feat": true,
+   "pick": "12b"
+  },
+  {
+   "name": "firefunction-v2",
+   "by": "Fireworks AI",
+   "sizes": [
+    "70b"
+   ],
+   "tags": [
+    "tools"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "llama3-groq-tool-use",
+   "by": "Groq",
+   "sizes": [
+    "8b",
+    "70b"
+   ],
+   "tags": [
+    "tools"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "mathstral",
+   "by": "Mistral AI",
+   "sizes": [
+    "7b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "codegeex4",
+   "by": "Z.ai",
+   "sizes": [
+    "9b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "glm4",
+   "by": "Z.ai",
+   "sizes": [
+    "9b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "internlm2",
+   "by": "Shanghai AI Lab",
+   "sizes": [
+    "1.8b",
+    "7b",
+    "20b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "gemma2",
+   "by": "Google",
+   "sizes": [
+    "2b",
+    "9b",
+    "27b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "deepseek-coder-v2",
+   "by": "DeepSeek",
+   "sizes": [
+    "16b",
+    "236b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "qwen2",
+   "by": "Alibaba",
+   "sizes": [
+    "0.5b",
+    "1.5b",
+    "7b",
+    "72b"
+   ],
+   "tags": [
+    "tools"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "deepseek-v2",
+   "by": "DeepSeek",
+   "sizes": [
+    "16b",
+    "236b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "codestral",
+   "by": "Mistral AI",
+   "sizes": [
+    "22b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "granite-code",
+   "by": "IBM",
+   "sizes": [
+    "3b",
+    "8b",
+    "20b",
+    "34b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "aya",
+   "by": "Cohere",
+   "sizes": [
+    "8b",
+    "35b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "falcon2",
+   "by": "TII",
+   "sizes": [
+    "11b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "llama3-chatqa",
+   "by": "NVIDIA",
+   "sizes": [
+    "8b",
+    "70b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "llava-phi3",
+   "by": "LLaVA community",
+   "sizes": [
+    "3.8b"
+   ],
+   "tags": [
+    "vision"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "llava-llama3",
+   "by": "LLaVA community",
+   "sizes": [
+    "8b"
+   ],
+   "tags": [
+    "vision"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "llama3-gradient",
+   "by": "Gradient",
+   "sizes": [
+    "8b",
+    "70b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "moondream",
+   "by": "Moondream",
+   "sizes": [
+    "1.8b"
+   ],
+   "tags": [
+    "vision"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "phi3",
+   "by": "Microsoft",
+   "sizes": [
+    "3.8b",
+    "14b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "dolphin-llama3",
+   "by": "Cognitive Computations",
+   "sizes": [
+    "8b",
+    "70b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "llama3",
+   "by": "Meta",
+   "sizes": [
+    "8b",
+    "70b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "codeqwen",
+   "by": "Alibaba",
+   "sizes": [
+    "7b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "snowflake-arctic-embed",
+   "by": "Snowflake",
+   "sizes": [
+    "22m",
+    "33m",
+    "110m",
+    "137m",
+    "335m"
+   ],
+   "tags": [
+    "embedding"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "dbrx",
+   "by": "Databricks",
+   "sizes": [
+    "132b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "command-r-plus",
+   "by": "Cohere",
+   "sizes": [
+    "104b"
+   ],
+   "tags": [
+    "tools"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "wizardlm2",
+   "by": "Microsoft",
+   "sizes": [
+    "7b",
+    "8x22b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "codegemma",
+   "by": "Google",
+   "sizes": [
+    "2b",
+    "7b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": true,
+   "pick": "7b"
+  },
+  {
+   "name": "command-r",
+   "by": "Cohere",
+   "sizes": [
+    "35b"
+   ],
+   "tags": [
+    "tools"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "mxbai-embed-large",
+   "by": "Mixedbread",
+   "sizes": [
+    "335m"
+   ],
+   "tags": [
+    "embedding"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "dolphincoder",
+   "by": "Cognitive Computations",
+   "sizes": [
+    "7b",
+    "15b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "starcoder2",
+   "by": "BigCode",
+   "sizes": [
+    "3b",
+    "7b",
+    "15b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "all-minilm",
+   "by": "",
+   "sizes": [
+    "22m",
+    "33m"
+   ],
+   "tags": [
+    "embedding"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "nomic-embed-text",
+   "by": "Nomic AI",
+   "sizes": [],
+   "tags": [
+    "embedding"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "gemma",
+   "by": "Google",
+   "sizes": [
+    "2b",
+    "7b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "stablelm2",
+   "by": "Stability AI",
+   "sizes": [
+    "1.6b",
+    "12b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "duckdb-nsql",
+   "by": "MotherDuck",
+   "sizes": [
+    "7b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "qwen",
+   "by": "Alibaba",
+   "sizes": [
+    "0.5b",
+    "1.8b",
+    "4b",
+    "7b",
+    "14b",
+    "32b",
+    "72b",
+    "110b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "tinydolphin",
+   "by": "Cognitive Computations",
+   "sizes": [
+    "1.1b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "stable-code",
+   "by": "Stability AI",
+   "sizes": [
+    "3b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "nous-hermes2-mixtral",
+   "by": "Nous Research",
+   "sizes": [
+    "8x7b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "megadolphin",
+   "by": "Cognitive Computations",
+   "sizes": [
+    "120b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "llama-pro",
+   "by": "Tencent ARC",
+   "sizes": [],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "tinyllama",
+   "by": "",
+   "sizes": [
+    "1.1b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "openhermes",
+   "by": "Nous Research",
+   "sizes": [],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "notux",
+   "by": "Argilla",
+   "sizes": [
+    "8x7b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "notus",
+   "by": "Argilla",
+   "sizes": [
+    "7b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "dolphin-mistral",
+   "by": "Cognitive Computations",
+   "sizes": [
+    "7b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "nous-hermes2",
+   "by": "Nous Research",
+   "sizes": [
+    "10.7b",
+    "34b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "dolphin-phi",
+   "by": "Cognitive Computations",
+   "sizes": [
+    "2.7b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "phi",
+   "by": "Microsoft",
+   "sizes": [
+    "2.7b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "solar",
+   "by": "Upstage",
+   "sizes": [
+    "10.7b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "dolphin-mixtral",
+   "by": "Cognitive Computations",
+   "sizes": [
+    "8x7b",
+    "8x22b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "mixtral",
+   "by": "Mistral AI",
+   "sizes": [
+    "8x7b",
+    "8x22b"
+   ],
+   "tags": [
+    "tools"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "bakllava",
+   "by": "LLaVA community",
+   "sizes": [
+    "7b"
+   ],
+   "tags": [
+    "vision"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "llava",
+   "by": "LLaVA",
+   "sizes": [
+    "7b",
+    "13b",
+    "34b"
+   ],
+   "tags": [
+    "vision"
+   ],
+   "cloud": false,
+   "feat": true,
+   "pick": "34b"
+  },
+  {
+   "name": "stablelm-zephyr",
+   "by": "Stability AI",
+   "sizes": [
+    "3b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "magicoder",
+   "by": "",
+   "sizes": [
+    "7b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "deepseek-llm",
+   "by": "DeepSeek",
+   "sizes": [
+    "7b",
+    "67b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "meditron",
+   "by": "EPFL",
+   "sizes": [
+    "7b",
+    "70b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "starling-lm",
+   "by": "UC Berkeley",
+   "sizes": [
+    "7b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "orca2",
+   "by": "Microsoft",
+   "sizes": [
+    "7b",
+    "13b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "deepseek-coder",
+   "by": "DeepSeek",
+   "sizes": [
+    "1.3b",
+    "6.7b",
+    "33b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": true,
+   "pick": "33b"
+  },
+  {
+   "name": "alfred",
+   "by": "LightOn",
+   "sizes": [
+    "40b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "goliath",
+   "by": "",
+   "sizes": [],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "neural-chat",
+   "by": "Intel",
+   "sizes": [
+    "7b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "openchat",
+   "by": "",
+   "sizes": [
+    "7b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "yi",
+   "by": "01.AI",
+   "sizes": [
+    "6b",
+    "9b",
+    "34b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "yarn-mistral",
+   "by": "Nous Research",
+   "sizes": [
+    "7b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "yarn-llama2",
+   "by": "Nous Research",
+   "sizes": [
+    "7b",
+    "13b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "xwinlm",
+   "by": "",
+   "sizes": [
+    "7b",
+    "13b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "mistrallite",
+   "by": "Amazon",
+   "sizes": [
+    "7b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "codebooga",
+   "by": "",
+   "sizes": [
+    "34b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "mistral-openorca",
+   "by": "",
+   "sizes": [
+    "7b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "zephyr",
+   "by": "Hugging Face",
+   "sizes": [
+    "7b",
+    "141b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "nexusraven",
+   "by": "Nexusflow",
+   "sizes": [
+    "13b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "samantha-mistral",
+   "by": "",
+   "sizes": [
+    "7b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "starcoder",
+   "by": "BigCode",
+   "sizes": [
+    "1b",
+    "3b",
+    "7b",
+    "15b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "sqlcoder",
+   "by": "Defog",
+   "sizes": [
+    "7b",
+    "15b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "mistral",
+   "by": "Mistral AI",
+   "sizes": [
+    "7b"
+   ],
+   "tags": [
+    "tools"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "falcon",
+   "by": "TII",
+   "sizes": [
+    "7b",
+    "40b",
+    "180b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "wizardcoder",
+   "by": "",
+   "sizes": [
+    "33b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "phind-codellama",
+   "by": "Phind",
+   "sizes": [
+    "34b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "codellama",
+   "by": "Meta",
+   "sizes": [
+    "7b",
+    "13b",
+    "34b",
+    "70b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": true,
+   "pick": "70b"
+  },
+  {
+   "name": "wizardlm",
+   "by": "Microsoft",
+   "sizes": [],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "wizardlm-uncensored",
+   "by": "",
+   "sizes": [
+    "13b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "wizard-vicuna",
+   "by": "",
+   "sizes": [
+    "13b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "wizard-vicuna-uncensored",
+   "by": "",
+   "sizes": [
+    "7b",
+    "13b",
+    "30b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "wizard-math",
+   "by": "",
+   "sizes": [
+    "7b",
+    "13b",
+    "70b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "vicuna",
+   "by": "LMSYS",
+   "sizes": [
+    "7b",
+    "13b",
+    "33b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "stable-beluga",
+   "by": "Stability AI",
+   "sizes": [
+    "7b",
+    "13b",
+    "70b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "orca-mini",
+   "by": "",
+   "sizes": [
+    "3b",
+    "7b",
+    "13b",
+    "70b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "open-orca-platypus2",
+   "by": "",
+   "sizes": [
+    "13b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "nous-hermes",
+   "by": "Nous Research",
+   "sizes": [
+    "7b",
+    "13b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "medllama2",
+   "by": "Meta (community med fine-tune)",
+   "sizes": [
+    "7b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": true,
+   "pick": "7b"
+  },
+  {
+   "name": "llama2",
+   "by": "Meta",
+   "sizes": [
+    "7b",
+    "13b",
+    "70b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "llama2-uncensored",
+   "by": "",
+   "sizes": [
+    "7b",
+    "70b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "llama2-chinese",
+   "by": "",
+   "sizes": [
+    "7b",
+    "13b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "everythinglm",
+   "by": "",
+   "sizes": [
+    "13b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "codeup",
+   "by": "",
+   "sizes": [
+    "13b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "hf.co/DavidAU/OpenAi-GPT-oss-20b-abliterated-uncensored-NEO-Imatrix-gguf",
+   "by": "DavidAU",
+   "sizes": [],
+   "tags": [],
+   "cloud": false,
+   "feat": true,
+   "pick": ""
+  }
+ ],
+ "asOf": "2026-12-14"
+}

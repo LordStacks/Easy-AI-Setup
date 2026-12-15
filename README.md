@@ -1,0 +1,70 @@
+# AI Installer
+
+A Windows app that installs AI for you. Tick what you want, press Install, and it handles the setup.
+
+![Choosing apps](docs/apps.png)
+
+## What it installs
+
+- **93 apps:** assistants such as Claude, ChatGPT and Gemini, code editors, command-line coding agents, image and voice tools, and self-hosted web apps such as Open WebUI, n8n and Dify.
+- **279 models** from the Ollama library, with the sizes that fit your graphics card marked. One button fetches new releases.
+- **Anything else** in the Windows package catalog, or any Ollama or Hugging Face GGUF model by name.
+
+You can install everything at once, see live progress, and later open, update, stop or remove what you installed.
+
+![Choosing models](docs/models.png)
+
+## Get started
+
+You need Windows 10 or 11 with winget and Microsoft Edge, which are normally already there.
+
+1. Download [`AI Installer.exe`](https://raw.githubusercontent.com/LordStacks/Easy-AI-Setup/main/AI%20Installer.exe).
+2. Open it. The app is not signed, so Windows may warn you about an unknown publisher.
+3. Tick what you want and press Install.
+
+Server apps and models run in Ubuntu on Windows (WSL 2). The app adds it when needed, which takes administrator permission and sometimes a restart.
+
+**Large models:** by default Windows gives Ubuntu half of your memory. To raise that, create `C:\Users\<you>\.wslconfig` containing:
+
+```ini
+[wsl2]
+memory=80GB
+```
+
+Use a number that suits your PC, then restart.
+
+## Good to know
+
+- This is an early release. It has had little real-world testing, so please open an issue if something fails, and include the log from `%LOCALAPPDATA%\AI Installer\install.log`. Read it first and remove anything private, such as your Windows username in folder paths.
+- Installing an app accepts that maker's license terms. Many apps need an account with their maker.
+- Nothing is shared on your network unless you turn it on, and then only on your home network.
+- Ollama has no password, so only share it on a network you trust.
+- Model sizes are estimates.
+
+## Your details
+
+- AI Installer has no account, no tracking and no ads. It asks only for the passwords of the self-hosted apps that need one, and an optional web address.
+- Both are forgotten when it closes, unless you tick the box to save them. Saved details are encrypted with Windows data protection (DPAPI) for your Windows account.
+- **Not encrypted:** Odysseus, Langflow, Khoj and Open Notebook each keep their own password in a settings file inside Ubuntu, because they need it to run. Anyone with administrator access to the PC can read it, so use a password you don't use elsewhere.
+
+## How it works
+
+One small C# program with no dependencies beyond the .NET Framework built into Windows. It serves its own page on `127.0.0.1` and shows it in an Edge window. Desktop apps come from winget, command-line tools from winget, npm and uv, and server apps run in Docker inside Ubuntu.
+
+| Path | What it is |
+| --- | --- |
+| `source/Program.cs` | The installer |
+| `source/catalog.json` | The list of apps and models |
+| `source/scripts/` | The steps that run inside Ubuntu |
+| `source/ui/index.html` | The window |
+| `source/build.cmd` | Rebuilds the `.exe` with the compiler that ships with Windows |
+
+To add an app, edit `source/catalog.json` and run `source/build.cmd`.
+
+## Credits
+
+Not affiliated with any of the apps or companies listed. Names belong to their owners. The interface uses Bricolage Grotesque and Hanken Grotesk, under the [SIL Open Font License](docs/font-licenses).
+
+## License
+
+[MIT](LICENSE)
