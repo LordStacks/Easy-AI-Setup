@@ -36,7 +36,7 @@ Use a number that suits your PC, then restart.
 ## Good to know
 
 - This is an early release. It has had little real-world testing, so please open an issue if something fails, and include the log from `%LOCALAPPDATA%\AI Installer\install.log`. Read it first and remove anything private, such as your Windows username in folder paths.
-- Installing an app accepts that maker's license terms. Many apps need an account with their maker.
+- Before installing, the app links to the terms of what you picked and asks you to accept them. Many apps need an account with their maker.
 - Nothing is shared on your network unless you turn it on, and then only on your home network.
 - Ollama has no password, so only share it on a network you trust.
 - Model sizes are estimates.

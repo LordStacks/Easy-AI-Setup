@@ -7,7 +7,8 @@
    "name": "Claude",
    "by": "Anthropic",
    "cat": "chat",
-   "desc": "Claude for your desktop."
+   "desc": "Claude for your desktop.",
+   "terms": "https://www.anthropic.com/legal/consumer-terms"
   },
   {
    "id": "chatgpt",
@@ -16,7 +17,8 @@
    "name": "ChatGPT",
    "by": "OpenAI",
    "cat": "chat",
-   "desc": "ChatGPT for your desktop, with Codex built in."
+   "desc": "ChatGPT for your desktop, with Codex built in.",
+   "terms": "https://openai.com/policies/terms-of-use/"
   },
   {
    "id": "gemini",
@@ -25,7 +27,8 @@
    "name": "Gemini",
    "by": "Google",
    "cat": "chat",
-   "desc": "Google's assistant with a global shortcut."
+   "desc": "Google's assistant with a global shortcut.",
+   "terms": "https://policies.google.com/terms"
   },
   {
    "id": "copilot",
@@ -34,7 +37,8 @@
    "name": "Copilot",
    "by": "Microsoft",
    "cat": "chat",
-   "desc": "Microsoft's everyday assistant."
+   "desc": "Microsoft's everyday assistant.",
+   "terms": "https://www.microsoft.com/en-us/servicesagreement"
   },
   {
    "id": "perplexity",
@@ -43,7 +47,8 @@
    "name": "Comet",
    "by": "Perplexity",
    "cat": "chat",
-   "desc": "A web browser with Perplexity's assistant built in."
+   "desc": "A web browser with Perplexity's assistant built in.",
+   "terms": "https://www.perplexity.ai/"
   },
   {
    "id": "poe",
@@ -52,7 +57,8 @@
    "name": "Poe",
    "by": "Quora",
    "cat": "chat",
-   "desc": "Many AI models under one account."
+   "desc": "Many AI models under one account.",
+   "terms": "https://poe.com/pages/tos"
   },
   {
    "id": "kimi",
@@ -61,7 +67,8 @@
    "name": "Kimi",
    "by": "Moonshot AI",
    "cat": "chat",
-   "desc": "Moonshot's assistant for long reading and reasoning."
+   "desc": "Moonshot's assistant for long reading and reasoning.",
+   "terms": "https://www.kimi.com/user/agreement/modelUse?version=v2"
   },
   {
    "id": "qwen",
@@ -70,7 +77,8 @@
    "name": "Qwen",
    "by": "Alibaba",
    "cat": "chat",
-   "desc": "Alibaba's assistant for the desktop."
+   "desc": "Alibaba's assistant for the desktop.",
+   "terms": "https://qwen.ai/termsservice"
   },
   {
    "id": "minimax",
@@ -79,7 +87,8 @@
    "name": "MiniMax Hub",
    "by": "MiniMax",
    "cat": "chat",
-   "desc": "Text, image, video and voice agents."
+   "desc": "Text, image, video and voice agents.",
+   "terms": "https://www.minimax.io/terms-of-service-v2.html?show=platform,agent,video"
   },
   {
    "id": "lmstudio",
@@ -88,7 +97,8 @@
    "name": "LM Studio",
    "by": "Element Labs",
    "cat": "local",
-   "desc": "Find, download and chat with local models."
+   "desc": "Find, download and chat with local models.",
+   "terms": "https://lmstudio.ai/terms"
   },
   {
    "id": "jan",
@@ -97,7 +107,8 @@
    "name": "Jan",
    "by": "Jan",
    "cat": "local",
-   "desc": "Open source, offline ChatGPT alternative."
+   "desc": "Open source, offline ChatGPT alternative.",
+   "terms": "https://github.com/janhq/jan/blob/HEAD/LICENSE"
   },
   {
    "id": "gpt4all",
@@ -106,7 +117,8 @@
    "name": "GPT4All",
    "by": "Nomic AI",
    "cat": "local",
-   "desc": "Simple local chat. Works without a graphics card."
+   "desc": "Simple local chat. Works without a graphics card.",
+   "terms": "https://github.com/nomic-ai/gpt4all/blob/HEAD/LICENSE.txt"
   },
   {
    "id": "msty",
@@ -115,7 +127,8 @@
    "name": "Msty",
    "by": "CloudStack",
    "cat": "local",
-   "desc": "Local and online models side by side."
+   "desc": "Local and online models side by side.",
+   "terms": "https://msty.app/tos"
   },
   {
    "id": "cherry",
@@ -124,7 +137,8 @@
    "name": "Cherry Studio",
    "by": "Cherry Studio",
    "cat": "local",
-   "desc": "One app for local models and dozens of providers."
+   "desc": "One app for local models and dozens of providers.",
+   "terms": "https://github.com/CherryHQ/cherry-studio/blob/HEAD/LICENSE"
   },
   {
    "id": "chatbox",
@@ -133,7 +147,8 @@
    "name": "Chatbox",
    "by": "Chatbox",
    "cat": "local",
-   "desc": "Lightweight chat app. Connects to Ollama."
+   "desc": "Lightweight chat app. Connects to Ollama.",
+   "terms": "https://chatboxai.app/terms"
   },
   {
    "id": "lobehub",
@@ -142,7 +157,8 @@
    "name": "LobeHub",
    "by": "LobeHub",
    "cat": "local",
-   "desc": "Polished chat app with agents and Ollama support."
+   "desc": "Polished chat app with agents and Ollama support.",
+   "terms": "https://github.com/lobehub/lobe-chat/blob/HEAD/LICENSE"
   },
   {
    "id": "nextchat",
@@ -151,7 +167,8 @@
    "name": "NextChat",
    "by": "NextChat",
    "cat": "local",
-   "desc": "Small, fast chat app for many models."
+   "desc": "Small, fast chat app for many models.",
+   "terms": "https://github.com/ChatGPTNextWeb/NextChat/blob/HEAD/LICENSE"
   },
   {
    "id": "ollama-win",
@@ -160,7 +177,8 @@
    "name": "Ollama for Windows",
    "by": "Ollama",
    "cat": "local",
-   "desc": "Ollama as a Windows app. Skip this if you use the server apps here: they share port 11434."
+   "desc": "Ollama as a Windows app. Skip this if you use the server apps here: they share port 11434.",
+   "terms": "https://github.com/ollama/ollama/blob/HEAD/LICENSE"
   },
   {
    "id": "llamacpp",
@@ -169,7 +187,8 @@
    "name": "llama.cpp",
    "by": "ggml",
    "cat": "local",
-   "desc": "The engine behind most local AI, as command-line tools."
+   "desc": "The engine behind most local AI, as command-line tools.",
+   "terms": "https://github.com/ggml-org/llama.cpp/blob/HEAD/LICENSE"
   },
   {
    "id": "unsloth",
@@ -178,7 +197,8 @@
    "name": "Unsloth",
    "by": "Unsloth",
    "cat": "local",
-   "desc": "Run and fine-tune models on your own graphics card."
+   "desc": "Run and fine-tune models on your own graphics card.",
+   "terms": "https://github.com/unslothai/unsloth/blob/HEAD/LICENSE"
   },
   {
    "id": "cursor",
@@ -187,7 +207,8 @@
    "name": "Cursor",
    "by": "Anysphere",
    "cat": "code",
-   "desc": "AI code editor."
+   "desc": "AI code editor.",
+   "terms": "https://www.cursor.com/terms-of-service"
   },
   {
    "id": "vscode",
@@ -196,7 +217,8 @@
    "name": "VS Code",
    "by": "Microsoft",
    "cat": "code",
-   "desc": "The standard editor, with Copilot built in."
+   "desc": "The standard editor, with Copilot built in.",
+   "terms": "https://code.visualstudio.com/license"
   },
   {
    "id": "antigravity",
@@ -205,7 +227,8 @@
    "name": "Antigravity",
    "by": "Google",
    "cat": "code",
-   "desc": "Google's agent-first development app."
+   "desc": "Google's agent-first development app.",
+   "terms": "https://antigravity.google/terms"
   },
   {
    "id": "antigravity-ide",
@@ -214,7 +237,8 @@
    "name": "Antigravity IDE",
    "by": "Google",
    "cat": "code",
-   "desc": "Google's AI code editor."
+   "desc": "Google's AI code editor.",
+   "terms": "https://antigravity.google/terms"
   },
   {
    "id": "devin",
@@ -223,7 +247,8 @@
    "name": "Devin",
    "by": "Cognition",
    "cat": "code",
-   "desc": "Run and review local and cloud coding agents."
+   "desc": "Run and review local and cloud coding agents.",
+   "terms": "https://cognition.ai/terms-of-service"
   },
   {
    "id": "kiro",
@@ -232,7 +257,8 @@
    "name": "Kiro",
    "by": "Amazon",
    "cat": "code",
-   "desc": "AI editor that works from written specs."
+   "desc": "AI editor that works from written specs.",
+   "terms": "https://kiro.dev/license/"
   },
   {
    "id": "zed",
@@ -241,7 +267,8 @@
    "name": "Zed",
    "by": "Zed Industries",
    "cat": "code",
-   "desc": "Very fast editor with AI and live collaboration."
+   "desc": "Very fast editor with AI and live collaboration.",
+   "terms": "https://github.com/zed-industries/zed/blob/main/LICENSE-GPL"
   },
   {
    "id": "trae",
@@ -250,7 +277,8 @@
    "name": "Trae",
    "by": "ByteDance",
    "cat": "code",
-   "desc": "AI code editor."
+   "desc": "AI code editor.",
+   "terms": "https://www.trae.ai/terms-of-service"
   },
   {
    "id": "qoder",
@@ -259,7 +287,8 @@
    "name": "Qoder",
    "by": "Alibaba",
    "cat": "code",
-   "desc": "Describe an idea, and agents build it."
+   "desc": "Describe an idea, and agents build it.",
+   "terms": "https://qoder.com/product-service"
   },
   {
    "id": "warp",
@@ -268,7 +297,8 @@
    "name": "Warp",
    "by": "Warp",
    "cat": "code",
-   "desc": "Terminal with AI agents built in."
+   "desc": "Terminal with AI agents built in.",
+   "terms": "https://www.warp.dev/terms-of-service"
   },
   {
    "id": "air",
@@ -277,7 +307,8 @@
    "name": "JetBrains Air",
    "by": "JetBrains",
    "cat": "code",
-   "desc": "Run several coding agents at once. Preview release."
+   "desc": "Run several coding agents at once. Preview release.",
+   "terms": "https://www.jetbrains.com/legal/docs/toolbox/user_eap/"
   },
   {
    "id": "factory",
@@ -286,7 +317,8 @@
    "name": "Factory",
    "by": "Factory",
    "cat": "code",
-   "desc": "Desktop app for Factory's coding agents."
+   "desc": "Desktop app for Factory's coding agents.",
+   "terms": "https://factory.ai/legal/terms-individual"
   },
   {
    "id": "opencode-desktop",
@@ -295,7 +327,8 @@
    "name": "OpenCode Desktop",
    "by": "Anomaly",
    "cat": "code",
-   "desc": "Open source coding agent. Works with local models."
+   "desc": "Open source coding agent. Works with local models.",
+   "terms": "https://github.com/anomalyco/opencode/blob/HEAD/LICENSE"
   },
   {
    "id": "kimi-code",
@@ -304,7 +337,8 @@
    "name": "Kimi Code",
    "by": "Moonshot AI",
    "cat": "code",
-   "desc": "Kimi's coding agent as a desktop app."
+   "desc": "Kimi's coding agent as a desktop app.",
+   "terms": "https://www.kimi.com/user/agreement/modelUse?version=v2"
   },
   {
    "id": "zcode",
@@ -313,7 +347,8 @@
    "name": "Z Code",
    "by": "Z.ai",
    "cat": "code",
-   "desc": "Plan, write and review code with GLM models."
+   "desc": "Plan, write and review code with GLM models.",
+   "terms": "https://zcode-ai.com/"
   },
   {
    "id": "minimax-code",
@@ -322,7 +357,8 @@
    "name": "MiniMax Code",
    "by": "MiniMax",
    "cat": "code",
-   "desc": "Agent teams for coding and repetitive work."
+   "desc": "Agent teams for coding and repetitive work.",
+   "terms": "https://github.com/MiniMax-AI/minimax-code/blob/HEAD/LICENSE"
   },
   {
    "id": "codebuddy",
@@ -331,7 +367,8 @@
    "name": "CodeBuddy",
    "by": "Tencent",
    "cat": "code",
-   "desc": "Tencent's AI code assistant."
+   "desc": "Tencent's AI code assistant.",
+   "terms": "https://www.codebuddy.ai/genie/document/testTerm"
   },
   {
    "id": "replit",
@@ -340,7 +377,8 @@
    "name": "Replit",
    "by": "Replit",
    "cat": "code",
-   "desc": "Build and host apps from a description."
+   "desc": "Build and host apps from a description.",
+   "terms": "https://replit.com/site/terms"
   },
   {
    "id": "tabby",
@@ -349,7 +387,8 @@
    "name": "Tabby",
    "by": "TabbyML",
    "cat": "code",
-   "desc": "Code completion server you host yourself."
+   "desc": "Code completion server you host yourself.",
+   "terms": "https://github.com/TabbyML/tabby/blob/HEAD/LICENSE"
   },
   {
    "id": "claude-code",
@@ -359,7 +398,8 @@
    "by": "Anthropic",
    "cat": "cli",
    "desc": "Anthropic's coding agent in the terminal.",
-   "cmd": "claude"
+   "cmd": "claude",
+   "terms": "https://www.anthropic.com/legal/consumer-terms"
   },
   {
    "id": "codex",
@@ -369,7 +409,8 @@
    "by": "OpenAI",
    "cat": "cli",
    "desc": "OpenAI's coding agent in the terminal.",
-   "cmd": "codex"
+   "cmd": "codex",
+   "terms": "https://www.npmjs.com/package/@openai/codex"
   },
   {
    "id": "gemini-cli",
@@ -379,7 +420,8 @@
    "by": "Google",
    "cat": "cli",
    "desc": "Google's agent in the terminal.",
-   "cmd": "gemini"
+   "cmd": "gemini",
+   "terms": "https://www.npmjs.com/package/@google/gemini-cli"
   },
   {
    "id": "copilot-cli",
@@ -389,7 +431,8 @@
    "by": "GitHub",
    "cat": "cli",
    "desc": "Copilot's coding agent in the terminal.",
-   "cmd": "copilot"
+   "cmd": "copilot",
+   "terms": "https://www.npmjs.com/package/@github/copilot"
   },
   {
    "id": "grok-build",
@@ -399,7 +442,8 @@
    "by": "xAI",
    "cat": "cli",
    "desc": "xAI's coding agent in the terminal.",
-   "cmd": "grok"
+   "cmd": "grok",
+   "terms": "https://x.ai/legal/terms-of-service"
   },
   {
    "id": "vibe",
@@ -409,7 +453,8 @@
    "by": "Mistral AI",
    "cat": "cli",
    "desc": "Mistral's coding agent in the terminal.",
-   "cmd": "vibe"
+   "cmd": "vibe",
+   "terms": "https://github.com/mistralai/mistral-vibe/blob/HEAD/LICENSE"
   },
   {
    "id": "qwen-code",
@@ -419,7 +464,8 @@
    "by": "Alibaba",
    "cat": "cli",
    "desc": "Coding agent tuned for Qwen models.",
-   "cmd": "qwen"
+   "cmd": "qwen",
+   "terms": "https://www.npmjs.com/package/@qwen-code/qwen-code"
   },
   {
    "id": "kimi-cli",
@@ -429,7 +475,8 @@
    "by": "Moonshot AI",
    "cat": "cli",
    "desc": "Kimi's coding agent in the terminal.",
-   "cmd": "kimi"
+   "cmd": "kimi",
+   "terms": "https://github.com/MoonshotAI/kimi-code/blob/HEAD/LICENSE"
   },
   {
    "id": "deepseek",
@@ -438,7 +485,8 @@
    "name": "DeepSeek Harness",
    "by": "DeepSeek",
    "cat": "cli",
-   "desc": "DeepSeek's open source agent."
+   "desc": "DeepSeek's open source agent.",
+   "terms": "https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.1.7-rc.1/LICENSE"
   },
   {
    "id": "opencode",
@@ -448,7 +496,8 @@
    "by": "Anomaly",
    "cat": "cli",
    "desc": "Open source coding agent. Works with Ollama.",
-   "cmd": "opencode"
+   "cmd": "opencode",
+   "terms": "https://www.npmjs.com/package/opencode-ai"
   },
   {
    "id": "crush",
@@ -458,7 +507,8 @@
    "by": "Charm",
    "cat": "cli",
    "desc": "Good-looking terminal coding agent.",
-   "cmd": "crush"
+   "cmd": "crush",
+   "terms": "https://www.npmjs.com/package/@charmland/crush"
   },
   {
    "id": "cline",
@@ -468,7 +518,8 @@
    "by": "Cline",
    "cat": "cli",
    "desc": "Coding agent that edits files and runs commands.",
-   "cmd": "cline"
+   "cmd": "cline",
+   "terms": "https://www.npmjs.com/package/cline"
   },
   {
    "id": "kilo",
@@ -478,7 +529,8 @@
    "by": "Kilo",
    "cat": "cli",
    "desc": "Open source coding agent for the terminal.",
-   "cmd": "kilo"
+   "cmd": "kilo",
+   "terms": "https://www.npmjs.com/package/@kilocode/cli"
   },
   {
    "id": "amp",
@@ -488,7 +540,8 @@
    "by": "Amp",
    "cat": "cli",
    "desc": "Coding agent for the terminal and editor.",
-   "cmd": "amp"
+   "cmd": "amp",
+   "terms": "https://www.npmjs.com/package/@ampcode/cli"
   },
   {
    "id": "droid",
@@ -498,7 +551,8 @@
    "by": "Factory",
    "cat": "cli",
    "desc": "Factory's coding agent in the terminal.",
-   "cmd": "droid"
+   "cmd": "droid",
+   "terms": "https://www.npmjs.com/package/droid"
   },
   {
    "id": "auggie",
@@ -508,7 +562,8 @@
    "by": "Augment Code",
    "cat": "cli",
    "desc": "Coding agent for large codebases.",
-   "cmd": "auggie"
+   "cmd": "auggie",
+   "terms": "https://www.npmjs.com/package/@augmentcode/auggie"
   },
   {
    "id": "continue",
@@ -518,7 +573,8 @@
    "by": "Continue",
    "cat": "cli",
    "desc": "Open source coding agent.",
-   "cmd": "cn"
+   "cmd": "cn",
+   "terms": "https://www.npmjs.com/package/@continuedev/cli"
   },
   {
    "id": "pi",
@@ -528,7 +584,8 @@
    "by": "Earendil Works",
    "cat": "cli",
    "desc": "Small, hackable coding agent.",
-   "cmd": "pi"
+   "cmd": "pi",
+   "terms": "https://www.npmjs.com/package/@earendil-works/pi-coding-agent"
   },
   {
    "id": "codebuddy-cli",
@@ -538,7 +595,8 @@
    "by": "Tencent",
    "cat": "cli",
    "desc": "Tencent's coding agent in the terminal.",
-   "cmd": "codebuddy"
+   "cmd": "codebuddy",
+   "terms": "https://www.npmjs.com/package/@tencent-ai/codebuddy-code"
   },
   {
    "id": "aider",
@@ -549,7 +607,8 @@
    "cat": "cli",
    "desc": "Pair programming in the terminal, built around git.",
    "cmd": "aider",
-   "python": "3.12"
+   "python": "3.12",
+   "terms": "https://pypi.org/project/aider-chat/"
   },
   {
    "id": "llm",
@@ -559,7 +618,8 @@
    "by": "Simon Willison",
    "cat": "cli",
    "desc": "Run prompts from the command line and log them.",
-   "cmd": "llm"
+   "cmd": "llm",
+   "terms": "https://pypi.org/project/llm/"
   },
   {
    "id": "shell-gpt",
@@ -569,7 +629,8 @@
    "by": "TheR1D",
    "cat": "cli",
    "desc": "Turns plain English into shell commands.",
-   "cmd": "sgpt"
+   "cmd": "sgpt",
+   "terms": "https://pypi.org/project/shell-gpt/"
   },
   {
    "id": "interpreter",
@@ -580,7 +641,8 @@
    "cat": "cli",
    "desc": "Lets a model run code on this PC.",
    "cmd": "interpreter",
-   "python": "3.11"
+   "python": "3.11",
+   "terms": "https://pypi.org/project/open-interpreter/"
   },
   {
    "id": "hf",
@@ -590,7 +652,8 @@
    "by": "Hugging Face",
    "cat": "cli",
    "desc": "Download models and datasets from the hub.",
-   "cmd": "hf"
+   "cmd": "hf",
+   "terms": "https://pypi.org/project/huggingface_hub/"
   },
   {
    "id": "openclaw",
@@ -599,7 +662,8 @@
    "name": "OpenClaw Companion",
    "by": "OpenClaw",
    "cat": "agents",
-   "desc": "Tray app for the OpenClaw personal agent."
+   "desc": "Tray app for the OpenClaw personal agent.",
+   "terms": "https://github.com/openclaw/openclaw-windows-node/blob/HEAD/LICENSE"
   },
   {
    "id": "openclaw-cli",
@@ -609,7 +673,8 @@
    "by": "OpenClaw",
    "cat": "agents",
    "desc": "Personal agent that connects to your chat apps.",
-   "cmd": "openclaw"
+   "cmd": "openclaw",
+   "terms": "https://www.npmjs.com/package/openclaw"
   },
   {
    "id": "openwork",
@@ -618,7 +683,8 @@
    "name": "OpenWork",
    "by": "Different AI",
    "cat": "agents",
-   "desc": "Open source desktop agent for office work."
+   "desc": "Open source desktop agent for office work.",
+   "terms": "https://github.com/different-ai/openwork/blob/HEAD/LICENSE"
   },
   {
    "id": "aionui",
@@ -627,7 +693,8 @@
    "name": "AionUi",
    "by": "iOfficeAI",
    "cat": "agents",
-   "desc": "One window for several command-line agents."
+   "desc": "One window for several command-line agents.",
+   "terms": "https://github.com/iOfficeAI/AionUi/blob/HEAD/LICENSE"
   },
   {
    "id": "bionic",
@@ -636,7 +703,8 @@
    "name": "Bionic",
    "by": "Element Labs",
    "cat": "agents",
-   "desc": "Agent for open models, from the makers of LM Studio."
+   "desc": "Agent for open models, from the makers of LM Studio.",
+   "terms": "https://lmstudio.ai/terms"
   },
   {
    "id": "grokbot",
@@ -645,7 +713,8 @@
    "name": "Grok Bot",
    "by": "xAI",
    "cat": "agents",
-   "desc": "Agents that learn your tools and workflows."
+   "desc": "Agents that learn your tools and workflows.",
+   "terms": "https://x.ai/legal/terms-of-service"
   },
   {
    "id": "uitars",
@@ -654,7 +723,8 @@
    "name": "UI-TARS",
    "by": "ByteDance",
    "cat": "agents",
-   "desc": "Controls your computer from plain instructions."
+   "desc": "Controls your computer from plain instructions.",
+   "terms": "https://github.com/bytedance/UI-TARS-desktop/blob/HEAD/LICENSE"
   },
   {
    "id": "workbuddy",
@@ -663,7 +733,8 @@
    "name": "WorkBuddy",
    "by": "Tencent",
    "cat": "agents",
-   "desc": "Desktop agent for office work."
+   "desc": "Desktop agent for office work.",
+   "terms": "https://cloud.tencent.com/document/product/301/106125"
   },
   {
    "id": "amazon-quick",
@@ -672,7 +743,8 @@
    "name": "Amazon Quick",
    "by": "Amazon",
    "cat": "agents",
-   "desc": "Work assistant that takes actions for you."
+   "desc": "Work assistant that takes actions for you.",
+   "terms": "https://aws.amazon.com/terms/"
   },
   {
    "id": "n8n",
@@ -690,7 +762,8 @@
    "run": "-v n8n_data:/home/node/.n8n",
    "gb": 1.5,
    "sub": "n8n",
-   "note": "Create your owner account on the first visit."
+   "note": "Create your owner account on the first visit.",
+   "terms": "https://github.com/n8n-io/n8n/blob/HEAD/LICENSE.md"
   },
   {
    "id": "langflow",
@@ -710,7 +783,8 @@
     "user": "langflow",
     "file": "/opt/ai/langflow.env",
     "key": "LANGFLOW_SUPERUSER_PASSWORD"
-   }
+   },
+   "terms": "https://github.com/langflow-ai/langflow/blob/HEAD/LICENSE"
   },
   {
    "id": "dify",
@@ -723,7 +797,8 @@
    "gb": 12,
    "dir": "/opt/ai/dify",
    "path": "/install",
-   "note": "Heavy: about a dozen containers. Allow 8 GB of memory."
+   "note": "Heavy: about a dozen containers. Allow 8 GB of memory.",
+   "terms": "https://github.com/langgenius/dify/blob/HEAD/LICENSE"
   },
   {
    "id": "comfyui",
@@ -732,7 +807,8 @@
    "name": "ComfyUI",
    "by": "Comfy Org",
    "cat": "image",
-   "desc": "Node-based image and video generation."
+   "desc": "Node-based image and video generation.",
+   "terms": "https://github.com/Comfy-Org/desktop/blob/HEAD/LICENSE"
   },
   {
    "id": "pinokio",
@@ -741,7 +817,8 @@
    "name": "Pinokio",
    "by": "Pinokio",
    "cat": "image",
-   "desc": "One-click installs for hundreds more AI projects, including Forge, Fooocus and video tools."
+   "desc": "One-click installs for hundreds more AI projects, including Forge, Fooocus and video tools.",
+   "terms": "https://github.com/pinokiocomputer/pinokio/blob/HEAD/LICENSE"
   },
   {
    "id": "upscayl",
@@ -750,7 +827,8 @@
    "name": "Upscayl",
    "by": "Upscayl",
    "cat": "image",
-   "desc": "Enlarge photos with AI, offline."
+   "desc": "Enlarge photos with AI, offline.",
+   "terms": "https://github.com/upscayl/upscayl/blob/HEAD/LICENSE"
   },
   {
    "id": "invokeai",
@@ -767,7 +845,8 @@
    "run": "--gpus all -v invokeai-data:/invokeai",
    "gb": 14,
    "needsGpu": true,
-   "note": "Create the administrator account right after installing."
+   "note": "Create the administrator account right after installing.",
+   "terms": "https://github.com/invoke-ai/InvokeAI/blob/HEAD/LICENSE"
   },
   {
    "id": "wispr",
@@ -776,7 +855,8 @@
    "name": "Wispr Flow",
    "by": "Wispr",
    "cat": "voice",
-   "desc": "Dictate into any app."
+   "desc": "Dictate into any app.",
+   "terms": "https://wisprflow.ai/"
   },
   {
    "id": "typewhisper",
@@ -785,7 +865,8 @@
    "name": "TypeWhisper",
    "by": "TypeWhisper",
    "cat": "voice",
-   "desc": "Speech to text with AI clean-up."
+   "desc": "Speech to text with AI clean-up.",
+   "terms": "https://github.com/TypeWhisper/typewhisper-win/blob/v1.0.9/LICENSE"
   },
   {
    "id": "granola",
@@ -794,7 +875,8 @@
    "name": "Granola",
    "by": "Granola",
    "cat": "voice",
-   "desc": "AI notes for meetings."
+   "desc": "AI notes for meetings.",
+   "terms": "https://www.granola.ai/policies"
   },
   {
    "id": "kokoro",
@@ -802,7 +884,7 @@
    "name": "Kokoro TTS",
    "by": "remsky",
    "cat": "voice",
-   "desc": "Natural text to speech, with a web page and API.",
+   "desc": "Natural text to speech, with a web page and API. Community-made.",
    "images": [
     "ghcr.io/remsky/kokoro-fastapi-cpu:latest"
    ],
@@ -810,7 +892,8 @@
    "inner": 8880,
    "run": "",
    "gb": 5,
-   "path": "/web"
+   "path": "/web",
+   "terms": "https://github.com/remsky/Kokoro-FastAPI/blob/HEAD/LICENSE"
   },
   {
    "id": "whisper",
@@ -818,7 +901,7 @@
    "name": "Whisper server",
    "by": "ahmetoner",
    "cat": "voice",
-   "desc": "Speech to text API for other apps to use.",
+   "desc": "Speech to text API for other apps to use. Community-made.",
    "images": [
     "docker.io/onerahmet/openai-whisper-asr-webservice:latest"
    ],
@@ -826,7 +909,8 @@
    "inner": 9000,
    "run": "-e ASR_ENGINE=faster_whisper -e ASR_MODEL=base -v whisper_cache:/root/.cache",
    "gb": 4,
-   "path": "/docs"
+   "path": "/docs",
+   "terms": "https://github.com/ahmetoner/whisper-asr-webservice/blob/HEAD/LICENCE"
   },
   {
    "id": "open-webui",
@@ -845,7 +929,8 @@
    "gb": 5,
    "ollama": true,
    "sub": "ollama",
-   "note": "The first account you create becomes the admin."
+   "note": "The first account you create becomes the admin.",
+   "terms": "https://github.com/open-webui/open-webui/blob/HEAD/LICENSE"
   },
   {
    "id": "odysseus",
@@ -863,7 +948,8 @@
     "user": "admin",
     "file": "/opt/odysseus/.env",
     "key": "ODYSSEUS_ADMIN_PASSWORD"
-   }
+   },
+   "terms": "https://github.com/odysseus-dev/odysseus/blob/HEAD/LICENSE"
   },
   {
    "id": "anythingllm",
@@ -879,7 +965,8 @@
    "inner": 3001,
    "run": "--cap-add SYS_ADMIN -e STORAGE_DIR=/app/server/storage -v anythingllm_data:/app/server/storage",
    "gb": 4,
-   "ollama": true
+   "ollama": true,
+   "terms": "https://github.com/Mintplex-Labs/anything-llm/blob/HEAD/LICENSE"
   },
   {
    "id": "librechat",
@@ -892,7 +979,8 @@
    "gb": 6,
    "dir": "/opt/ai/librechat",
    "ollama": true,
-   "note": "Register on the first visit. That account becomes the admin."
+   "note": "Register on the first visit. That account becomes the admin.",
+   "terms": "https://github.com/danny-avila/LibreChat/blob/HEAD/LICENSE"
   },
   {
    "id": "vane",
@@ -908,7 +996,8 @@
    "inner": 3000,
    "run": "-v vane-data:/home/vane/data",
    "gb": 3,
-   "ollama": true
+   "ollama": true,
+   "terms": "https://github.com/ItzCrazyKns/Vane/blob/HEAD/LICENSE"
   },
   {
    "id": "open-notebook",
@@ -925,7 +1014,8 @@
     "user": "",
     "file": "/opt/ai/open-notebook/.env",
     "key": "OPEN_NOTEBOOK_PASSWORD"
-   }
+   },
+   "terms": "https://github.com/lfnovo/open-notebook/blob/HEAD/LICENSE"
   },
   {
    "id": "khoj",
@@ -942,7 +1032,8 @@
     "user": "admin@localhost.local",
     "file": "/opt/ai/khoj/.env",
     "key": "KHOJ_PW"
-   }
+   },
+   "terms": "https://github.com/khoj-ai/khoj/blob/HEAD/LICENSE"
   },
   {
    "id": "sillytavern",
@@ -958,7 +1049,8 @@
    "inner": 8000,
    "run": "-e NODE_ENV=production -v sillytavern_config:/home/node/app/config -v sillytavern_data:/home/node/app/data",
    "gb": 1.5,
-   "ollama": true
+   "ollama": true,
+   "terms": "https://github.com/SillyTavern/SillyTavern/blob/HEAD/LICENSE"
   },
   {
    "id": "localai",
@@ -973,7 +1065,8 @@
    "port": 8089,
    "inner": 8080,
    "run": "-v localai_models:/models -v localai_backends:/backends -v localai_data:/data -v localai_config:/configuration",
-   "gb": 3
+   "gb": 3,
+   "terms": "https://github.com/mudler/LocalAI/blob/HEAD/LICENSE"
   }
  ],
  "models": [
