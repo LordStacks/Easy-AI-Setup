@@ -47,6 +47,15 @@ Use a number that suits your PC, then restart.
 - Both are forgotten when it closes, unless you tick the box to save them. Saved details are encrypted with Windows data protection (DPAPI) for your Windows account.
 - **Not encrypted:** Odysseus, Langflow, Khoj and Open Notebook each keep their own password in a settings file inside Ubuntu, because they need it to run. Anyone with administrator access to the PC can read it, so use a password you don't use elsewhere.
 
+## Third-party software
+
+- This repo contains no third-party apps or models. AI Installer downloads each one from its maker or from the registry where it is published: winget, npm, PyPI, Docker registries, GitHub, Ollama or Hugging Face.
+- Some items are community-made, not made by the company whose technology they use. Kokoro TTS, the Whisper server and many models are examples.
+- Every item has its own license. Some limit business use, including n8n, Dify and several models. Check the license before using one at work.
+- AI Installer is independent. Listing an app does not mean its maker endorses this project.
+- **Are you a maker?** To correct or remove your entry, open an issue and it will be handled promptly.
+- **Antivirus:** the app is unsigned and installs other software, so a scanner may flag it. You can read the source and build it yourself with `source/build.cmd`.
+
 ## How it works
 
 One small C# program with no dependencies beyond the .NET Framework built into Windows. It serves its own page on `127.0.0.1` and shows it in an Edge window. Desktop apps come from winget, command-line tools from winget, npm and uv, and server apps run in Docker inside Ubuntu.
