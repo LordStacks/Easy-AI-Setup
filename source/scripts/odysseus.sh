@@ -4,7 +4,12 @@ D=/opt/odysseus; FRESH=0
 if [ -d "$D/.git" ]; then
   say "Updating Odysseus..."
   cd "$D"; git config --global --add safe.directory "$D" || true
-  git pull --ff-only || say "NOTE: could not update the files. Using the version already here."
+  B=$(git rev-parse --abbrev-ref HEAD)
+  git fetch --depth 1 origin "$B" || die "Could not download the new version of Odysseus."
+  # Its history is rewritten now and then, so a normal pull fails. Keep any files you edited as a git stash.
+  git diff --quiet HEAD || git -c user.name=ai-installer -c user.email=ai-installer@localhost stash push -q || die "Could not set your edited files aside."
+  git reset -q --hard FETCH_HEAD
+  say "Odysseus files are now at $(git log -1 --format='%h from %cs')."
 else
   ok=0; FRESH=1
   for r in https://github.com/odysseus-dev/odysseus.git https://github.com/pewdiepie-archdaemon/odysseus.git; do
@@ -29,5 +34,5 @@ if [ "$FRESH" = 1 ]; then
 fi
 chmod 600 .env
 docker compose pull --ignore-pull-failures || true
-docker compose up -d
+docker compose up -d --build
 wait_ready 7000

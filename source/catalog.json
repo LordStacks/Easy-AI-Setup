@@ -4719,5 +4719,162 @@
    "pick": ""
   }
  ],
- "asOf": "2026-12-14"
+ "asOf": "2026-12-14",
+ "ranks": {
+  "chat": {
+   "top": [
+    "chatgpt",
+    "gemini",
+    "claude"
+   ],
+   "by": "share of visits to AI assistant websites, October 2026"
+  },
+  "local": {
+   "top": [
+    "lmstudio",
+    "jan",
+    "gpt4all"
+   ],
+   "by": "how often current guides name them. Ollama is the most used overall, and is added for you when an app needs it"
+  },
+  "code": {
+   "top": [
+    "vscode",
+    "cursor",
+    "zed"
+   ],
+   "by": "use among developers, Stack Overflow survey 2026"
+  },
+  "cli": {
+   "top": [
+    "claude-code",
+    "copilot-cli",
+    "codex"
+   ],
+   "by": "use among developers, Stack Overflow survey 2026. Copilot includes its editor version"
+  },
+  "agents": {
+   "top": [
+    "openclaw-cli",
+    "n8n",
+    "dify"
+   ],
+   "by": "GitHub stars, autumn 2026"
+  },
+  "image": {
+   "top": [
+    "comfyui",
+    "upscayl",
+    "invokeai"
+   ],
+   "by": "GitHub stars, autumn 2026"
+  },
+  "voice": {
+   "top": [
+    "wispr",
+    "granola",
+    "kokoro"
+   ],
+   "by": "business use and press coverage for the first two, GitHub stars for the third"
+  },
+  "web": {
+   "top": [
+    "open-webui",
+    "odysseus",
+    "anythingllm"
+   ],
+   "by": "GitHub stars, autumn 2026"
+  },
+  "models": {
+   "top": [
+    "llama3.1",
+    "deepseek-r1",
+    "llama3.2"
+   ],
+   "by": "total downloads on Ollama. Search-only models are left out"
+  },
+  "home": {
+   "top": [
+    "openclaw-cli",
+    "n8n",
+    "open-webui"
+   ],
+   "by": "GitHub stars, autumn 2026"
+  }
+ },
+ "needs": {
+  "n8n": {
+   "with": [
+    "model"
+   ],
+   "why": "with Ollama and a model for its AI steps"
+  },
+  "dify": {
+   "with": [
+    "model"
+   ],
+   "why": "with Ollama and a model to build on"
+  },
+  "openclaw-cli": {
+   "with": [
+    "app:openclaw",
+    "model"
+   ],
+   "why": "with its Windows companion, Ollama and a model"
+  },
+  "open-webui": {
+   "with": [
+    "model"
+   ],
+   "why": "with Ollama and a model to chat with"
+  },
+  "odysseus": {
+   "with": [
+    "model"
+   ],
+   "why": "with Ollama and a model"
+  },
+  "anythingllm": {
+   "with": [
+    "model"
+   ],
+   "why": "with Ollama and a model to read your documents"
+  },
+  "vscode": {
+   "with": [
+    "winget:Git.Git"
+   ],
+   "why": "with Git, which it uses to track changes"
+  },
+  "cursor": {
+   "with": [
+    "winget:Git.Git"
+   ],
+   "why": "with Git, which it uses to track changes"
+  },
+  "zed": {
+   "with": [
+    "winget:Git.Git"
+   ],
+   "why": "with Git, which it uses to track changes"
+  },
+  "claude-code": {
+   "with": [
+    "winget:Git.Git"
+   ],
+   "why": "with Git, which coding agents rely on"
+  },
+  "copilot-cli": {
+   "with": [
+    "winget:Git.Git"
+   ],
+   "why": "with Node.js and Git"
+  },
+  "codex": {
+   "with": [
+    "winget:Git.Git"
+   ],
+   "why": "with Node.js and Git"
+  }
+ }
 }

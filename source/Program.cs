@@ -38,7 +38,13 @@ static class Program
             if (!first)
             {
                 string f = Path.Combine(Store.Dir, "running.txt");
-                if (File.Exists(f)) Ui.Open(File.ReadAllText(f).Trim());
+                if (File.Exists(f))
+                {
+                    string url = File.ReadAllText(f).Trim(); var at = url.Split(new[] { "/#" }, StringSplitOptions.None);
+                    // Still running in the background: opening it again counts as a launch, so it looks for updates too.
+                    try { using (var w = new WebClient()) { w.Proxy = null; w.Headers["x-token"] = at[1]; w.UploadString(at[0] + "/api/check", "{}"); } } catch { }
+                    Ui.Open(url);
+                }
                 return 0;
             }
             try { Server.Run(noWindow); return 0; }
@@ -209,7 +215,8 @@ static class Sh
         string s = Regex.Replace(sb.ToString(), "\x1b\\[[0-9;?]*[A-Za-z]|\0", "").TrimEnd(null);
         sb.Length = 0;
         if (s.Trim().Length == 0 || onLine == null) return;
-        lock (gate) onLine(s);
+        // A problem with one line must not stop the reading, or the program on the other end would hang.
+        try { lock (gate) onLine(s); } catch (Exception ex) { Store.Log("Line: " + ex.Message); }
     }
 
     public static void Kill(Process p)
@@ -334,6 +341,7 @@ static class Admin
             switch (a[2])
             {
                 case "wsl": return Sh.Run("wsl.exe", "--install -d " + Sh.Distro + " --no-launch", Say, null, 0);
+                case "ollama-firewall": return OllamaFirewall(a[3]);
                 case "network": return Network(Ports(a[3]), Ports(a[4]), a.Length > 5 ? a[5] : "");
                 case "autostart-on": return AutostartOn();
                 case "autostart-off":
@@ -342,6 +350,14 @@ static class Admin
             return 2;
         }
         catch (Exception ex) { Say("ERROR: " + ex.Message); return 1; }
+    }
+    // Lets Ubuntu on this PC reach Ollama in Windows. The address range is the one Windows gives Ubuntu, not your home network.
+    static int OllamaFirewall(string exe)
+    {
+        if (!File.Exists(exe) || !Path.GetFileName(exe).Equals("ollama.exe", StringComparison.OrdinalIgnoreCase)) { Say("ERROR: Ollama was not found."); return 1; }
+        Sh.Run("netsh.exe", "advfirewall firewall delete rule name=ai-installer-ollama-ubuntu", null, null, 20000);
+        int c = Sh.Run("netsh.exe", "advfirewall firewall add rule name=ai-installer-ollama-ubuntu dir=in action=allow protocol=TCP localport=11434 remoteip=172.16.0.0/12 program=\"" + exe + "\"", null, null, 20000);
+        Say(c == 0 ? "Ubuntu may now use Ollama." : "ERROR: Windows Firewall did not accept the rule."); return c;
     }
     static List<int> Ports(string csv)
     {
@@ -481,6 +497,11 @@ static class Scan
         }) { IsBackground = true }.Start();
     }
 
+    // Ollama prints the running version first and the installed one last when they differ. The running one counts.
+    static string OllamaVersion(string text)
+    {
+        var m = Regex.Matches(text, @"version is (\d+(?:\.\d+)+)"); return m.Count == 0 ? "" : m[0].Groups[1].Value;
+    }
     static Dict Collect()
     {
         Store.Log("Checking this PC");
@@ -492,7 +513,7 @@ static class Scan
         {
             bool wsl = Sh.WslReady();
             string o = !wsl ? "" : Sh.WslCapture(
-                "command -v ollama >/dev/null && echo @ollama\n" +
+                "command -v ollama >/dev/null && { echo @ollama; echo \"@version $(ollama --version 2>&1 | tr '\\n' ' ')\"; }\n" +
                 "command -v docker >/dev/null && echo @docker\n" +
                 "command -v nvidia-ctk >/dev/null && echo @gpu\n" +
                 "docker ps -a --format '#{{.Names}}|{{.State}}|{{.Label \"com.docker.compose.project\"}}' 2>/dev/null\n" +
@@ -501,6 +522,7 @@ static class Scan
             lock (l)
             {
                 d["wsl"] = wsl; d["ollama"] = o.Contains("@ollama"); d["docker"] = o.Contains("@docker"); d["gpuDocker"] = o.Contains("@gpu");
+                d["ollamaVer"] = OllamaVersion(Regex.Match(o, "@version (.*)").Groups[1].Value);
                 var stacks = new Dictionary<string, string>();
                 foreach (var line in o.Split(new[] { '\n' }).Select(x => x.Trim()))
                 {
@@ -543,9 +565,10 @@ static class Scan
         });
         go(() =>
         {
-            string o = Sh.CmdCapture("ollama list", 15000);
+            string o = Sh.CmdCapture("ollama list", 15000), v = OllamaVersion(Sh.CmdCapture("ollama --version", 15000));
             lock (l)
             {
+                d["ollamaWinVer"] = v;
                 var rows = o.Split(new[] { '\n' }).Where(x => Regex.IsMatch(x, @"^\S+:\S+\s+[0-9a-f]{12}")).ToList();
                 d["ollamaWin"] = Regex.IsMatch(o, @"^NAME\s+ID", RegexOptions.Multiline);
                 foreach (var r in rows) { var p = Regex.Split(r.Trim(), @"\s+"); if (!models.Any(m => (string)m["name"] == p[0])) models.Add(new Dict { { "name", p[0] }, { "size", p.Length > 3 ? p[2] + " " + p[3] : "" }, { "where", "Windows" } }); }
@@ -554,8 +577,24 @@ static class Scan
         go(() =>
         {
             string o = Sh.CmdCapture("nvidia-smi --query-gpu=name,memory.total --format=csv,noheader,nounits", 20000);
-            var m = Regex.Match(o, @"^(.+),\s*(\d+)\s*$", RegexOptions.Multiline);
-            lock (l) { d["gpu"] = m.Success ? m.Groups[1].Value.Trim() : ""; d["vram"] = m.Success ? Math.Round(int.Parse(m.Groups[2].Value) / 1024.0) : 0; }
+            // One line per card. Ollama can spread a model over all of them, so the memory adds up.
+            var cards = new List<Dict>(); double total = 0;
+            foreach (Match m in Regex.Matches(o, @"^(.+),\s*(\d+)\s*$", RegexOptions.Multiline))
+            {
+                double size = Math.Round(int.Parse(m.Groups[2].Value) / 1024.0); total += size;
+                cards.Add(new Dict { { "name", m.Groups[1].Value.Trim() }, { "vram", size } });
+            }
+            var other = new List<string>(); var usable = new List<Dict>();
+            string all = Sh.CmdCapture("powershell -NoProfile -Command \"(Get-CimInstance Win32_VideoController).Name\"", 30000);
+            foreach (var n in all.Split(new[] { '\n' }).Select(x => x.Trim())) if (Regex.IsMatch(n, "^(AMD|Intel|Radeon)", RegexOptions.IgnoreCase))
+            {
+                double size = Math.Round(Vram(n) / 1073741824.0);
+                // Graphics built into a processor have little memory of their own and are not worth counting.
+                if (cards.Count == 0 && (size >= 3 || Regex.IsMatch(n, @"\bRX \d|\bArc\b.*\d|Radeon (PRO|VII)", RegexOptions.IgnoreCase))) { usable.Add(new Dict { { "name", n }, { "vram", size } }); total += size; }
+                else other.Add(n);
+            }
+            string brand = cards.Count > 0 ? "nvidia" : usable.Count > 0 ? "other" : ""; if (cards.Count == 0) cards = usable;
+            lock (l) { d["gpus"] = cards; d["otherGpus"] = other; d["brand"] = brand; d["gpu"] = brand == "nvidia" ? (string)cards[0]["name"] : ""; d["vram"] = total; }
         });
         go(() =>
         {
@@ -573,10 +612,318 @@ static class Scan
             return new Dict(d);
         }
     }
+    // Windows reports at most 4 GB through the usual route, so this reads the driver's own figure.
+    static double Vram(string name)
+    {
+        double best = 0;
+        try
+        {
+            using (var k = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(@"SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}"))
+                foreach (var sub in k.GetSubKeyNames())
+                    try
+                    {
+                        using (var c = k.OpenSubKey(sub))
+                        {
+                            if (c == null || !name.Equals(c.GetValue("DriverDesc") as string, StringComparison.OrdinalIgnoreCase)) continue;
+                            object v = c.GetValue("HardwareInformation.qwMemorySize"); var b = v as byte[];
+                            best = Math.Max(best, b != null && b.Length >= 8 ? BitConverter.ToInt64(b, 0) : v == null ? 0 : Convert.ToDouble(v));
+                        }
+                    }
+                    catch { }
+        }
+        catch { }
+        return best;
+    }
     [StructLayout(LayoutKind.Sequential)]
     class MemStatus { public uint len = 64; public uint load; public ulong total, avail, a, b, c, d, e; }
     [DllImport("kernel32.dll")] static extern bool GlobalMemoryStatusEx([In, Out] MemStatus m);
     static double Ram() { try { var m = new MemStatus(); return GlobalMemoryStatusEx(m) ? Math.Round(m.total / 1073741824.0) : 0; } catch { return 0; } }
+}
+
+// ------------------------------------------------------------------ looking for new versions
+
+// Runs once when the program is opened, and again only when "Check for updates" is pressed.
+// Something is listed only if its source really has a newer version. If a source cannot be read, nothing is claimed.
+static class Updates
+{
+    class Item { public string Text, Mark; }
+    static readonly object gate = new object();
+    static Dictionary<string, Item> found = new Dictionary<string, Item>();
+    static readonly HashSet<string> finished = new HashSet<string>();
+    static List<string> unsure = new List<string>();
+    static bool busy; static string when = "";
+
+    public static Dict View()
+    {
+        lock (gate) return new Dict { { "busy", busy }, { "checked", when }, { "unsure", unsure.ToArray() }, { "items", found.ToDictionary(x => x.Key, x => (object)x.Value.Text) } };
+    }
+    public static void Start()
+    {
+        lock (gate) { if (busy) return; busy = true; finished.Clear(); }
+        Scan.Start();
+        new Thread(() =>
+        {
+            var f = new Dictionary<string, Item>(); var no = new List<string>();
+            try { while (Scan.Busy) Thread.Sleep(200); Look(f, no); }
+            catch (Exception ex) { Store.Log("Updates: " + ex.Message); no.Add("some programs"); }
+            lock (gate)
+            {
+                // Anything installed, updated or removed while this was looking is already dealt with.
+                foreach (var k in finished) f.Remove(k);
+                found = f; unsure = no.Distinct().OrderBy(x => x).ToList(); when = DateTime.Now.ToString("HH:mm"); busy = false;
+            }
+            Store.Log("Updates found: " + (f.Count == 0 ? "none" : string.Join(", ", f.Select(x => x.Key + " (" + x.Value.Text + ")"))) + (no.Count == 0 ? "" : ". Could not check: " + string.Join(", ", no.Distinct())));
+        }) { IsBackground = true }.Start();
+    }
+    // Called when a step has finished well. An update stays hidden until something newer than it appears.
+    public static void Done(string key, string action)
+    {
+        if (action != "update" && action != "install" && action != "remove" && action != "wipe") return;
+        Item i;
+        lock (gate) { finished.Add(key); if (!found.TryGetValue(key, out i)) return; found.Remove(key); }
+        if (action != "update" || key.StartsWith("engine:")) return;
+        var d = Handled(); d[key] = i.Mark; Store.Set("updated", d);
+    }
+    static Dict Handled() { object v; return Store.Load().TryGetValue("updated", out v) && v is Dict ? (Dict)v : new Dict(); }
+
+    static void Look(Dictionary<string, Item> f, List<string> no)
+    {
+        var pc = Scan.State; object v; var l = new object(); var work = new List<Thread>(); var handled = Handled();
+        var inst = pc.TryGetValue("installed", out v) ? (Dictionary<string, string>)v : new Dictionary<string, string>();
+        var models = pc.TryGetValue("models", out v) ? (List<Dict>)v : new List<Dict>();
+        var apps = Catalog.Apps.Where(a => inst.ContainsKey((string)a["id"])).ToList();
+        Func<string, List<Dict>> kind = k => apps.Where(a => Catalog.S(a, "kind") == k).ToList();
+        Action<string, string, string> add = (key, text, mark) => { if (Catalog.S(handled, key) == mark && !key.StartsWith("engine:")) return; lock (l) f[key] = new Item { Text = text, Mark = mark }; };
+        Action<string> cannot = name => { lock (l) no.Add(name); };
+        Action<string, Action> go = (name, act) => { var t = new Thread(() => { try { act(); } catch (Exception ex) { Store.Log("Updates, " + name + ": " + ex.Message); cannot(name); } }) { IsBackground = true }; t.Start(); work.Add(t); };
+
+        string ub = Catalog.S(pc, "ollamaVer"), win = Catalog.S(pc, "ollamaWinVer");
+        if (ub != "" || win != "") go("Ollama", () =>
+        {
+            var m = Regex.Match(Get("https://api.github.com/repos/ollama/ollama/releases/latest", null), "\"tag_name\"\\s*:\\s*\"v?(\\d+(?:\\.\\d+)+)\"");
+            if (!m.Success) throw new Exception("no version in the answer");
+            string n = m.Groups[1].Value;
+            if (ub != "" && Newer(ub, n)) add("engine:ollama", "Version " + n + " is available.", n);
+            if (win != "" && Newer(win, n)) add("engine:ollama-win", "Version " + n + " is available.", n);
+        });
+
+        // Ollama for Windows has its own row, so it is not listed a second time as an app.
+        var desk = kind("winget").Where(a => win == "" || (string)a["id"] != "ollama-win").ToList();
+        if (desk.Count > 0) go("Windows apps", () =>
+        {
+            // "list" only reads. Programs that do not report a version are left out, because nobody can tell if they are old.
+            var rows = new List<string>();
+            int c = Sh.Cmd("winget list --upgrade-available --source winget --accept-source-agreements --disable-interactivity", rows.Add, null, 120000);
+            if (c != 0 && c != -1978335212) throw new Exception("winget code " + c);
+            foreach (var a in desk) foreach (var r in rows)
+            {
+                string n = WingetNew(r, Catalog.S(a, "pkg"));
+                if (n != "") { add("app:" + a["id"], "Version " + n + " is available.", n); break; }
+            }
+        });
+
+        var npm = kind("npm");
+        if (npm.Count > 0) go("npm tools", () =>
+        {
+            string o = Sh.CmdCapture("npm outdated -g --json", 90000); int i = o.IndexOf('{'), j = o.LastIndexOf('}');
+            if (i < 0 || j < i) throw new Exception("no answer from npm");
+            var d = Store.Json().Deserialize<Dict>(o.Substring(i, j - i + 1)); if (d.ContainsKey("error")) throw new Exception("npm could not check");
+            foreach (var a in npm)
+            {
+                object x; if (!d.TryGetValue(Catalog.S(a, "pkg"), out x) || !(x is Dict)) continue;
+                string n = Catalog.S((Dict)x, "latest"); if (Newer(Catalog.S((Dict)x, "current"), n)) add("app:" + a["id"], "Version " + n + " is available.", n);
+            }
+        });
+
+        var uv = kind("uv");
+        if (uv.Count > 0) go("Python tools", () =>
+        {
+            string o = Sh.CmdCapture("uv tool list", 30000);
+            foreach (var a in uv)
+            {
+                string pkg = Catalog.S(a, "pkg"), name = (string)a["name"];
+                var m = Regex.Match(o, "^" + Regex.Escape(pkg).Replace("_", "[-_]").Replace("-", "[-_]") + @" v(\S+)", RegexOptions.Multiline); if (!m.Success) { cannot(name); continue; }
+                try
+                {
+                    var d = Store.Json().Deserialize<Dict>(Get("https://pypi.org/pypi/" + pkg + "/json", null)); string n = Catalog.S((Dict)d["info"], "version");
+                    if (Newer(m.Groups[1].Value, n)) add("app:" + a["id"], "Version " + n + " is available.", n);
+                }
+                catch { cannot(name); }
+            }
+        });
+
+        bool serve = kind("docker").Count + kind("stack").Count > 0, ubModels = models.Any(m => Catalog.S(m, "where") == "Ubuntu");
+        if (serve || ubModels) go("server apps and models", () =>
+        {
+            var sb = new StringBuilder("export GIT_TERMINAL_PROMPT=0\n");
+            foreach (var a in kind("docker")) sb.Append("image '" + a["id"] + "' '" + a["id"] + "'\n");
+            foreach (var a in kind("stack"))
+            {
+                string id = (string)a["id"], dir = Catalog.S(a, "dir");
+                if (id == "odysseus") sb.Append("branch '" + id + "' '" + dir + "'\n");
+                else if (id == "dify") sb.Append("release '" + id + "' '" + dir + "'\n");
+                else sb.Append("for c in $(docker ps -aq --filter label=com.docker.compose.project=" + id + "); do image '" + id + "' $c; done\n");
+            }
+            if (ubModels) sb.Append("blobs\n");
+            string o = Sh.WslCapture(Facts + sb + "echo @end\n", 150000);
+            if (!o.Contains("@end")) throw new Exception("Ubuntu did not answer");
+            var facts = o.Split(new[] { '\n' }).Select(x => x.Trim().Split(new[] { '|' })).ToList();
+            var inner = new List<Action>();
+            foreach (var a in kind("docker").Concat(kind("stack")))
+            {
+                string id = (string)a["id"], name = (string)a["name"]; var mine = facts.Where(x => x.Length >= 4 && x[1] == id).ToList();
+                var g = mine.FirstOrDefault(x => x[0] == "git");
+                if (id == "odysseus" || id == "dify")
+                {
+                    if (g == null || g[2] == "" || g[3] == "") cannot(name);
+                    else if (id == "dify" ? Newer(g[2], g[3]) : g[2] != g[3]) add("app:" + id, id == "dify" ? "Version " + g[3] + " is available." : "A newer version is available.", g[3]);
+                    continue;
+                }
+                var img = mine.Where(x => x[0] == "img").ToList();
+                // For apps made of several parts, only the app's own part counts, not its database.
+                if (Catalog.S(a, "kind") == "stack") img = img.Where(x => x[2].Replace("_", "-").Contains(id)).ToList();
+                if (img.Count == 0) { cannot(name); continue; }
+                inner.Add(() =>
+                {
+                    try
+                    {
+                        var news = new List<string>();
+                        foreach (var x in img)
+                        {
+                            if (!x[3].Contains("sha256:")) throw new Exception("no digest");
+                            string want = a.ContainsKey("images") ? (string)((ArrayList)a["images"])[0] : x[2], there = Digest(want);
+                            if (!x[3].Contains(there)) news.Add(there);
+                        }
+                        if (news.Count > 0) add("app:" + id, "A newer version is available.", string.Join(" ", news.Distinct().OrderBy(z => z)));
+                    }
+                    catch (Exception ex) { Store.Log("Updates, " + name + ": " + ex.Message); cannot(name); }
+                });
+            }
+            var have = new HashSet<string>(facts.Where(x => x[0] == "blob" && x.Length > 1).Select(x => x[1]));
+            if (ubModels && have.Count == 0) cannot("models");
+            else foreach (var m in models.Where(x => Catalog.S(x, "where") == "Ubuntu")) ModelCheck(inner, Catalog.S(m, "name"), have, add, cannot);
+            Together(inner);
+        });
+        if (models.Any(m => Catalog.S(m, "where") == "Windows")) go("models in Ollama for Windows", () =>
+        {
+            string dir = Environment.GetEnvironmentVariable("OLLAMA_MODELS", EnvironmentVariableTarget.User) ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".ollama", "models");
+            var have = new HashSet<string>(Directory.GetFiles(Path.Combine(dir, "blobs"), "sha256-*").Select(x => Path.GetFileName(x).Replace('-', ':')));
+            var inner = new List<Action>();
+            foreach (var m in models.Where(x => Catalog.S(x, "where") == "Windows")) ModelCheck(inner, Catalog.S(m, "name"), have, add, cannot);
+            Together(inner);
+        });
+        foreach (var t in work) t.Join();
+    }
+
+    const string Facts = @"
+image() { i=$(docker inspect -f '{{.Image}}' ""$2"" 2>/dev/null); echo ""img|$1|$(docker inspect -f '{{.Config.Image}}' ""$2"" 2>/dev/null)|$(docker image inspect -f '{{join .RepoDigests "" ""}}' ""$i"" 2>/dev/null)""; }
+G='git -c safe.directory=*'
+branch() { b=$($G -C ""$2"" rev-parse --abbrev-ref HEAD 2>/dev/null); echo ""git|$1|$($G -C ""$2"" rev-parse HEAD 2>/dev/null)|$(timeout 30 $G -C ""$2"" ls-remote origin ""refs/heads/$b"" 2>/dev/null | cut -f1)""; }
+release() { echo ""git|$1|$($G -C ""$2"" describe --tags --exact-match 2>/dev/null)|$(timeout 30 git ls-remote --tags --refs https://github.com/langgenius/dify 2>/dev/null | sed 's|.*refs/tags/||' | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n1)""; }
+blobs() {
+  p=$(pgrep -xo ollama); m=''; [ -z ""$p"" ] || m=$(tr '\0' '\n' < ""/proc/$p/environ"" | sed -n 's/^OLLAMA_MODELS=//p')
+  for d in ""$m"" /usr/share/ollama/.ollama/models /root/.ollama/models /home/*/.ollama/models; do
+    if [ -n ""$d"" ] && [ -d ""$d/blobs"" ]; then ls ""$d/blobs"" | grep -E '^sha256-[0-9a-f]{64}$' | sed 's/^sha256-/blob|sha256:/'; fi
+  done
+}
+";
+    static void Together(List<Action> acts)
+    {
+        int next = -1; var t = new List<Thread>();
+        for (int i = 0; i < Math.Min(8, acts.Count); i++) { var th = new Thread(() => { int n; while ((n = Interlocked.Increment(ref next)) < acts.Count) acts[n](); }) { IsBackground = true }; th.Start(); t.Add(th); }
+        foreach (var x in t) x.Join();
+    }
+
+    // A model has an update only if its current file list names a file that is not on this PC.
+    static void ModelCheck(List<Action> acts, string name, HashSet<string> have, Action<string, string, string> add, Action<string> cannot)
+    {
+        if (Regex.IsMatch(name, "[:-]cloud$")) return;
+        acts.Add(() =>
+        {
+            try
+            {
+                int c = name.LastIndexOf(':'); string tag = c > name.LastIndexOf('/') ? name.Substring(c + 1) : "latest", path = c > name.LastIndexOf('/') ? name.Substring(0, c) : name, host = "registry.ollama.ai";
+                var parts = path.Split(new[] { '/' });
+                if (parts.Length == 1) path = "library/" + path; else if (parts.Length > 2) { host = parts[0]; path = path.Substring(host.Length + 1); }
+                string url = "https://" + host + "/v2/" + path + "/manifests/", accept = "application/vnd.ollama.manifest.list.v2+json, application/vnd.docker.distribution.manifest.v2+json", raw;
+                // Models you made yourself are not on the server, so there is nothing to update.
+                try { raw = Get(url + tag, accept); } catch (WebException ex) { if (Status(ex) == 404) return; throw; }
+                var top = Store.Json().Deserialize<Dict>(raw); var sets = new List<List<string>>(); object v;
+                if (top.TryGetValue("manifests", out v) && v is ArrayList)
+                {
+                    // The same model in several formats. Having any one of them complete and current is enough.
+                    foreach (Dict m in (ArrayList)v) { var one = Files(m); sets.Add(one.Count > 0 ? one : Files(Store.Json().Deserialize<Dict>(Get(url + Catalog.S(m, "digest"), accept)))); }
+                }
+                else sets.Add(Files(top));
+                sets = sets.Where(x => x.Count > 0).ToList(); if (sets.Count == 0) throw new Exception("empty file list");
+                if (!sets.Any(x => x.All(have.Contains))) add("model:" + name, "A newer version is available.", Hash(raw));
+            }
+            catch (Exception ex) { Store.Log("Updates, " + name + ": " + ex.Message); cannot(name); }
+        });
+    }
+    static List<string> Files(Dict m)
+    {
+        var r = new List<string>(); object v;
+        if (m.TryGetValue("layers", out v) && v is ArrayList) r.AddRange(((ArrayList)v).Cast<Dict>().Select(x => Catalog.S(x, "digest")));
+        if (r.Count > 0 && m.TryGetValue("config", out v) && v is Dict) r.Add(Catalog.S((Dict)v, "digest"));
+        return r.Where(x => x != "").ToList();
+    }
+    static string Hash(string s) { using (var h = SHA256.Create()) return BitConverter.ToString(h.ComputeHash(Encoding.UTF8.GetBytes(s))).Replace("-", "").ToLower(); }
+
+    // The new version from one line of winget's table, or "" if the line is about something else.
+    public static string WingetNew(string row, string pkg)
+    {
+        foreach (Match t in Regex.Matches(row, @"\S+"))
+        {
+            string w = t.Value; bool same = w.Equals(pkg, StringComparison.OrdinalIgnoreCase);
+            // winget cuts long names short and ends them with a special character.
+            if (!same) { string cut = Regex.Replace(w, @"[^A-Za-z0-9._+-]+$", ""); same = cut != w && cut.Length >= 12 && pkg.StartsWith(cut, StringComparison.OrdinalIgnoreCase); }
+            if (!same) continue;
+            var m = Regex.Match(row.Substring(t.Index + t.Length), @"^\s+((?:[<>] )?[vV]?\d\S*(?: \S+)*?)\s+([vV]?\d\S*)(?:\s+winget)?\s*$");
+            if (m.Success && m.Groups[1].Value != m.Groups[2].Value) return m.Groups[2].Value;
+        }
+        return "";
+    }
+    public static bool Newer(string have, string there)
+    {
+        if (have == "" || there == "") return false;
+        string[] a = have.TrimStart(new[] { 'v' }).Split(new[] { '-', '+' }, 2), b = there.TrimStart(new[] { 'v' }).Split(new[] { '-', '+' }, 2);
+        var x = Regex.Matches(a[0], @"\d+").Cast<Match>().Select(m => decimal.Parse(m.Value)).ToList(); var y = Regex.Matches(b[0], @"\d+").Cast<Match>().Select(m => decimal.Parse(m.Value)).ToList();
+        for (int i = 0; i < Math.Max(x.Count, y.Count); i++) { decimal p = i < x.Count ? x[i] : 0, q = i < y.Count ? y[i] : 0; if (p != q) return p < q; }
+        return have.Contains("-") && !there.Contains("-");
+    }
+
+    static int Status(WebException ex) { var r = ex.Response as HttpWebResponse; return r == null ? 0 : (int)r.StatusCode; }
+    static HttpWebRequest Ask(string url, string accept)
+    {
+        var q = (HttpWebRequest)WebRequest.Create(url); q.UserAgent = "AI-Installer"; q.Timeout = 20000; q.ReadWriteTimeout = 20000; if (accept != null) q.Accept = accept; return q;
+    }
+    static string Get(string url, string accept)
+    {
+        using (var a = Ask(url, accept).GetResponse()) using (var s = new StreamReader(a.GetResponseStream(), Encoding.UTF8)) return s.ReadToEnd();
+    }
+    // Asks an image store which build a name points to now. Reads a header only, so nothing is downloaded.
+    static string Digest(string image)
+    {
+        int s = image.IndexOf('/'); string host = s > 0 && image.Substring(0, s).IndexOfAny(new[] { '.', ':' }) >= 0 ? image.Substring(0, s) : "docker.io", rest = host == "docker.io" && !image.StartsWith("docker.io/") ? image : image.Substring(s + 1);
+        int c = rest.LastIndexOf(':'); string tag = c > rest.LastIndexOf('/') ? rest.Substring(c + 1) : "latest", repo = c > rest.LastIndexOf('/') ? rest.Substring(0, c) : rest;
+        if (host == "docker.io") { host = "registry-1.docker.io"; if (!repo.Contains("/")) repo = "library/" + repo; }
+        string url = "https://" + host + "/v2/" + repo + "/manifests/" + tag, token = null;
+        const string accept = "application/vnd.oci.image.index.v1+json, application/vnd.docker.distribution.manifest.list.v2+json, application/vnd.oci.image.manifest.v1+json, application/vnd.docker.distribution.manifest.v2+json";
+        for (int i = 0; i < 2; i++)
+        {
+            var q = Ask(url, accept); q.Method = "HEAD"; if (token != null) q.Headers["Authorization"] = "Bearer " + token;
+            try { using (var a = q.GetResponse()) { string d = a.Headers["Docker-Content-Digest"]; if (string.IsNullOrEmpty(d)) throw new Exception("no digest from " + host); return d; } }
+            catch (WebException ex)
+            {
+                if (i > 0 || Status(ex) != 401) throw;
+                string w = ex.Response.Headers["WWW-Authenticate"] ?? ""; Func<string, string> part = k => Regex.Match(w, k + "=\"([^\"]*)\"").Groups[1].Value;
+                var j = Store.Json().Deserialize<Dict>(Get(part("realm") + "?service=" + Uri.EscapeDataString(part("service")) + "&scope=" + Uri.EscapeDataString("repository:" + repo + ":pull"), null));
+                token = Catalog.S(j, "token"); if (token == "") token = Catalog.S(j, "access_token");
+            }
+        }
+        throw new Exception("no answer from " + host);
+    }
 }
 
 // ------------------------------------------------------------------ the install queue
@@ -620,8 +967,11 @@ static class Jobs
     {
         lock (gate) return worker == null ? null : Steps.FirstOrDefault(s => s.Key == key && (s.State == "waiting" || s.State == "running"));
     }
+    [DllImport("kernel32.dll")] static extern uint SetThreadExecutionState(uint flags);
     static void Loop()
     {
+        // Keeps the PC awake while there is work. The screen may still turn off. Ends with this thread.
+        try { SetThreadExecutionState(0x80000001); } catch { }
         while (true)
         {
             JobStep s;
@@ -640,6 +990,7 @@ static class Jobs
             try { ok = s.Work(s); }
             catch (Exception ex) { s.Say("ERROR: " + ex.Message); }
             lock (gate) { s.State = ok ? "done" : cancel ? "cancelled" : "failed"; s.Progress = -1; current = null; }
+            if (ok) Updates.Done(s.Key, s.Action);
         }
         Scan.Start();
     }
@@ -647,7 +998,14 @@ static class Jobs
     public const string PidFile = "/tmp/ai-installer.pid";
     public static void Cancel()
     {
-        Process p; lock (gate) { cancel = true; p = current; }
+        lock (gate) cancel = true;
+        Interrupt();
+    }
+    public static bool Cancelled { get { lock (gate) return cancel; } }
+    // Ends the program that is running now, without stopping the rest of the list.
+    public static void Interrupt()
+    {
+        Process p; lock (gate) p = current;
         if (p == null) return;
         // Ending wsl.exe alone would leave the download running inside Ubuntu, so stop that side first.
         if (InUbuntu) Sh.WslCapture("p=$(cat " + PidFile + " 2>/dev/null); [ -n \"$p\" ] && kill -TERM -- -$p; rm -f " + PidFile, 15000);
@@ -682,7 +1040,61 @@ static class Installer
     }
     static JobStep NeedWsl(List<JobStep> l) { return Once(l, "wsl", "Ubuntu for Windows", null, InstallWsl); }
     static JobStep NeedDocker(List<JobStep> l) { var w = NeedWsl(l); return Once(l, "docker", "Docker", w, s => { bool ok = Bash(s, Lib("docker.sh")); if (ok) Sh.KeepAlive(); return ok; }); }
-    static JobStep NeedOllama(List<JobStep> l) { var w = NeedWsl(l); return Once(l, "ollama", "Ollama", w, s => { bool ok = Bash(s, Lib("ollama.sh")); if (ok) Sh.KeepAlive(); return ok; }); }
+    static JobStep NeedOllama(List<JobStep> l, bool forContainers)
+    {
+        if (!UseWindowsOllama()) return NeedOllamaUbuntu(l);
+        var o = Once(l, "ollama-win", "Ollama for Windows", null, OllamaWindows);
+        if (!forContainers) return o;
+        var d = NeedDocker(l);
+        return Once(l, "relay", "Connect server apps to Ollama", o, s => d.State == "done" && OllamaRelay(s));
+    }
+    static string OllamaDir { get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "Ollama"); } }
+    static bool Answers(int port, int seconds)
+    {
+        for (int i = 0; i < seconds; i++)
+        {
+            try { using (var c = new TcpClient()) { var r = c.BeginConnect("127.0.0.1", port, null, null); if (r.AsyncWaitHandle.WaitOne(800) && c.Connected) return true; } } catch { }
+            Thread.Sleep(1000);
+        }
+        return false;
+    }
+    static bool StartOllama(string host)
+    {
+        string app = Path.Combine(OllamaDir, "ollama app.exe"), exe = Path.Combine(OllamaDir, "ollama.exe");
+        bool tray = File.Exists(app); if (!tray && !File.Exists(exe)) return false;
+        var psi = new ProcessStartInfo(tray ? app : exe, tray ? "" : "serve") { UseShellExecute = false, CreateNoWindow = true };
+        if (host != null) psi.EnvironmentVariables["OLLAMA_HOST"] = host;
+        Process.Start(psi); return Answers(11434, 40);
+    }
+    // AMD and Intel cards work with Ollama in Windows, not with Ollama inside Ubuntu.
+    static bool OllamaWindows(JobStep s)
+    {
+        object u; if (Scan.State.TryGetValue("ollama", out u) && true.Equals(u)) Sh.WslCapture("systemctl disable --now ollama", 60000);
+        if (!File.Exists(Path.Combine(OllamaDir, "ollama.exe")) && !Winget(s, "install", "Ollama.Ollama")) return false;
+        if (Answers(11434, 3) || StartOllama(null)) { s.Say("Ollama is running and can use your graphics card."); return true; }
+        s.Say("ERROR: Ollama is installed but did not start. Open Ollama from the Start menu, then try again."); return false;
+    }
+    static bool OllamaWindowsUpdate(JobStep s)
+    {
+        if (!Winget(s, "upgrade", "Ollama.Ollama")) return false;
+        // The update closes Ollama. Start it again with the same address setting it had.
+        if (Answers(11434, 5) || StartOllama(Environment.GetEnvironmentVariable("OLLAMA_HOST", EnvironmentVariableTarget.User))) { s.Say("Ollama is running."); return true; }
+        s.Say("Ollama is updated but is not running. Open it from the Start menu."); return true;
+    }
+    static bool OllamaRelay(JobStep s)
+    {
+        if (Environment.GetEnvironmentVariable("OLLAMA_HOST", EnvironmentVariableTarget.User) != "0.0.0.0:11434")
+        {
+            s.Say("Letting Ubuntu on this PC reach Ollama. Your home network is not given access.");
+            if (Sh.Elevate("ollama-firewall \"" + Path.Combine(OllamaDir, "ollama.exe") + "\"", s.Say) != 0) return false;
+            Environment.SetEnvironmentVariable("OLLAMA_HOST", "0.0.0.0:11434", EnvironmentVariableTarget.User);
+            foreach (var p in new[] { "ollama app.exe", "ollama.exe" }) Sh.Cmd("taskkill /F /IM \"" + p + "\"", null, null, 15000);
+            Thread.Sleep(1500);
+            if (!StartOllama("0.0.0.0:11434")) { s.Say("ERROR: Ollama did not start again. Open it from the Start menu, then try again."); return false; }
+        }
+        return Bash(s, Lib("relay.sh"));
+    }
+    static JobStep NeedOllamaUbuntu(List<JobStep> l) { var w = NeedWsl(l); return Once(l, "ollama", "Ollama", w, s => { bool ok = Bash(s, Lib("ollama.sh")); if (ok) Sh.KeepAlive(); return ok; }); }
     static JobStep NeedGpu(List<JobStep> l) { var w = NeedDocker(l); return Once(l, "gpu", "Graphics card support", w, s => Bash(s, Lib("gpu.sh"))); }
     static JobStep NeedProgram(List<JobStep> l, string exe, string title, string pkg)
     {
@@ -704,8 +1116,9 @@ static class Installer
 
     static bool Winget(JobStep s, string verb, string pkg)
     {
+        // Some programs do not tell Windows their version. Without --include-unknown winget skips those when updating.
         string args = verb == "uninstall" ? "uninstall --id " + pkg + " -e --silent --accept-source-agreements --disable-interactivity"
-            : verb + " --id " + pkg + " -e --source winget --silent --accept-package-agreements --accept-source-agreements --disable-interactivity";
+            : verb + " --id " + pkg + " -e --source winget --silent --accept-package-agreements --accept-source-agreements --disable-interactivity" + (verb == "upgrade" ? " --include-unknown" : "");
         int c = Sh.Cmd("winget " + args, line =>
         {
             var m = Regex.Match(line, @"(\d+(?:\.\d+)?)\s*([KMG])B\s*/\s*(\d+(?:\.\d+)?)\s*([KMG])B");
@@ -726,13 +1139,68 @@ static class Installer
 
     static bool UseWindowsOllama()
     {
-        object w, o; return Scan.State.TryGetValue("ollamaWin", out w) && true.Equals(w) && !(Scan.State.TryGetValue("ollama", out o) && true.Equals(o));
+        object w, o, b; if (Scan.State.TryGetValue("brand", out b) && "other".Equals(b)) return true;
+        return Scan.State.TryGetValue("ollamaWin", out w) && true.Equals(w) && !(Scan.State.TryGetValue("ollama", out o) && true.Equals(o));
     }
 
+    // How long a download may stand still before it is started again.
+    const int StallSeconds = 120;
+    // Ollama clears half-finished downloads when it starts. This tells it not to, until Ubuntu next restarts.
+    const string KeepPartial = "d=/run/systemd/system/ollama.service.d; mkdir -p $d; printf '[Service]\\nEnvironment=\"OLLAMA_NOPRUNE=1\"\\n' > $d/keep-partial.conf; systemctl daemon-reload; ";
+    const long LowDisk = 3L * 1024 * 1024 * 1024;
     static bool Pull(JobStep s, string model)
     {
+        double best = 0; int tries = 0;
+        while (true)
+        {
+            string err; bool stalled; double have;
+            if (DiskFree() < LowDisk) { s.Say("ERROR: The drive is almost full. Free some space, then try again."); return false; }
+            if (PullOnce(s, model, out err, out stalled, out have))
+            {
+                s.Say("Downloaded.");
+                // Ubuntu keeps finished downloads in memory as a cache. Hand that memory back.
+                if (!UseWindowsOllama()) Sh.WslCapture("sync; echo 1 > /proc/sys/vm/drop_caches", 60000);
+                return true;
+            }
+            if (Jobs.Cancelled) return false;
+            if (DiskFree() < LowDisk) continue;
+            if (err != null && Regex.IsMatch(err, "does not exist|not found|no space|newer version|MLX|unauthorized|denied|invalid", RegexOptions.IgnoreCase))
+            {
+                s.Say("ERROR: " + (err.Contains("newer version of Ollama") ? "This model needs a newer Ollama. In My AI, press Check for updates, update Ollama, then add the model again."
+                    : !err.Contains("MLX") ? err
+                    : UseWindowsOllama() ? "This model only comes in MLX format, which this Ollama cannot run. Choose another model or size."
+                    : "This model needs MLX support, which works on NVIDIA cards only and could not be added. The log of the Ollama step says why. Add the model again to retry.")); return false;
+            }
+            if (have > best + 1e6) tries = 0;
+            best = Math.Max(best, have); tries++;
+            if (tries > 5) { s.Say("ERROR: " + (err ?? "The download kept stopping. Try again later and it will pick up where it left off.")); return false; }
+            s.Say((stalled ? "The download stopped moving." : "The download was interrupted" + (err == null ? "." : ": " + err)) + " Carrying on from where it was.");
+            if (tries >= 2 && !UseWindowsOllama()) { s.Say("Restarting Ollama first."); Sh.WslCapture(KeepPartial + "systemctl restart ollama", 60000); }
+            for (int i = 0; i < tries * 5 && !Jobs.Cancelled; i++) Thread.Sleep(1000);
+            if (Jobs.Cancelled) return false;
+        }
+    }
+    // Free space on the Windows drive that holds the models. Ubuntu keeps its files in one big file on that drive.
+    static long DiskFree()
+    {
+        try
+        {
+            string dir = null;
+            if (UseWindowsOllama()) dir = Environment.GetEnvironmentVariable("OLLAMA_MODELS", EnvironmentVariableTarget.User) ?? Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+            else using (var k = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Lxss"))
+                if (k != null) foreach (var n in k.GetSubKeyNames()) using (var d = k.OpenSubKey(n))
+                    if (d != null && Sh.Distro.Equals(d.GetValue("DistributionName") as string)) dir = d.GetValue("BasePath") as string;
+            if (string.IsNullOrEmpty(dir)) dir = Store.Dir;
+            if (dir.StartsWith(@"\\?\")) dir = dir.Substring(4);
+            return new DriveInfo(Path.GetPathRoot(dir)).AvailableFreeSpace;
+        }
+        catch { return long.MaxValue; }
+    }
+    static bool PullOnce(JobStep s, string model, out string error, out bool stopped, out double got)
+    {
         string body = Store.Json().Serialize(new Dict { { "model", model }, { "stream", true } });
-        string err = null; bool ok = false; string last = ""; var parts = new Dictionary<string, double[]>();
+        string err = null; bool ok = false, stalled = false, loading = false; string last = ""; var parts = new Dictionary<string, double[]>();
+        double best = 0; DateTime moved = DateTime.UtcNow;
         Action<string> line = t =>
         {
             Dict j; try { j = Store.Json().Deserialize<Dict>(t); } catch { s.Say(t); return; }
@@ -745,20 +1213,28 @@ static class Installer
                 double total = Convert.ToDouble(j["total"]), have = j.ContainsKey("completed") ? Convert.ToDouble(j["completed"]) : 0;
                 parts[Catalog.S(j, "digest")] = new[] { have, total };
                 double h = parts.Values.Sum(x => x[0]), a = parts.Values.Sum(x => x[1]);
+                if (h > best) { best = h; moved = DateTime.UtcNow; }
+                loading = h < a;
                 s.Progress = a > 0 ? h / a : -1;
                 s.Note = (h / 1e9).ToString("0.0") + " of " + (a / 1e9).ToString("0.0") + " GB";
             }
-            else if (st != last) { last = st; s.Say(st); }
+            else if (st != last) { last = st; moved = DateTime.UtcNow; loading = false; s.Say(st); }
         };
-        if (UseWindowsOllama())
+        // Checking a finished file can be silent for minutes, so only a download has the short limit.
+        using (new Timer(_ =>
         {
-            string f = Path.GetTempFileName(); File.WriteAllText(f, body);
-            Sh.Run("curl.exe", "-sSN http://127.0.0.1:11434/api/pull -d \"@" + f + "\"", line, Jobs.Track, 0); File.Delete(f);
+            if (stalled) return;
+            if ((DateTime.UtcNow - moved).TotalSeconds > (loading ? StallSeconds : StallSeconds * 10) || DiskFree() < LowDisk) { stalled = true; Jobs.Interrupt(); }
+        }, null, 5000, 5000))
+        {
+            if (UseWindowsOllama())
+            {
+                string f = Path.GetTempFileName(); File.WriteAllText(f, body);
+                Sh.Run("curl.exe", "-sSN http://127.0.0.1:11434/api/pull -d \"@" + f + "\"", line, Jobs.Track, 0); File.Delete(f);
+            }
+            else Jobs.Wsl(s, "curl -sSN http://127.0.0.1:11434/api/pull -d '" + body + "'", line);
         }
-        else Jobs.Wsl(s, "curl -sSN http://127.0.0.1:11434/api/pull -d '" + body + "'", line);
-        if (ok) { s.Say("Downloaded."); return true; }
-        s.Say("ERROR: " + (err ?? "The download stopped early. Try again and it will pick up where it left off."));
-        return false;
+        error = err; stopped = stalled; got = best; return ok;
     }
 
     static readonly Regex Pkg = new Regex(@"^[A-Za-z0-9@][A-Za-z0-9@._/+-]{1,120}$");
@@ -769,6 +1245,8 @@ static class Installer
     {
         var l = new List<JobStep>(); var apps = new List<JobStep>();
         bool gpu = Scan.State.ContainsKey("gpu") && Catalog.S(Scan.State, "gpu") != "";
+        // With Ollama in Windows, any server app picked alongside a model needs the link to it.
+        bool linkAll = UseWindowsOllama() && items.Any(x => x.StartsWith("model:"));
         foreach (var item in items.Distinct())
         {
             int i = item.IndexOf(':'); if (i < 0) continue;
@@ -791,16 +1269,16 @@ static class Installer
                     s.Work = x => { bool ok = Sh.Cmd("uv tool install --upgrade" + py + " " + pkg, x.Say, Jobs.Track, 0) == 0; if (ok) Sh.Cmd("uv tool update-shell", null, null, 20000); return ok; }; break;
                 case "docker":
                     s.Needs = Catalog.B(a, "needsGpu") && gpu ? NeedGpu(l) : NeedDocker(l);
-                    if (Catalog.B(a, "ollama")) NeedOllama(l);
+                    if (Catalog.B(a, "ollama") || linkAll) NeedOllama(l, true);
                     s.Work = x =>
                     {
                         if (Catalog.B(a, "needsGpu") && !gpu) { x.Say("ERROR: " + a["name"] + " needs an NVIDIA graphics card, and none was found."); return false; }
                         return Checked(id, Bash(x, Lib("container.sh", "NAME", id, "IMAGES", string.Join(" ", ((ArrayList)a["images"]).Cast<string>()), "PORT", a["port"].ToString(), "INNER", a["inner"].ToString(), "RUN", Catalog.S(a, "run"), "DOMAIN", Private.Domain, "DOMAIN_SET", DomainSet, "PASS", Private.Get(id) ?? "")));
                     }; break;
                 case "stack":
-                    s.Needs = NeedDocker(l); if (Catalog.B(a, "ollama")) NeedOllama(l);
+                    s.Needs = NeedDocker(l); if (Catalog.B(a, "ollama") || linkAll) NeedOllama(l, true);
                     s.Work = x => Checked(id, Bash(x, Lib(id + ".sh", "DOMAIN", Private.Domain, "DOMAIN_SET", DomainSet, "PASS", Private.Get(id) ?? ""))); break;
-                case "model": if (!UseWindowsOllama()) s.Needs = NeedOllama(l); s.Work = x => Pull(x, id); break;
+                case "model": s.Needs = NeedOllama(l, false); s.Work = x => Pull(x, id); break;
                 default: continue;
             }
             apps.Add(s);
@@ -813,17 +1291,34 @@ static class Installer
     public static JobStep Control(string item, string action)
     {
         int i = item.IndexOf(':'); string type = item.Substring(0, i), id = item.Substring(i + 1);
-        string[] verbs = { "start", "stop", "restart", "update", "remove", "wipe" };
+        string[] verbs = { "start", "stop", "restart", "update", "remove", "wipe", "apply" };
         if (!verbs.Contains(action)) throw new Exception("Unknown action.");
+        if (action == "apply")
+        {
+            if (item != "app:n8n" && item != "app:odysseus") throw new Exception("Unknown action.");
+            var r = Control(item, "update"); r.Title = "Apply the web address to " + Catalog.App(id)["name"]; return r;
+        }
+        if (item == "engine:ollama" && action == "update") return new JobStep { Key = item, Action = action, Title = "Update Ollama", Work = s => Bash(s, Lib("ollama.sh", "UPDATE", "1")) };
+        if (item == "engine:ollama-win" && action == "update") return new JobStep { Key = item, Action = action, Title = "Update Ollama for Windows", Work = OllamaWindowsUpdate };
         if (type == "model")
         {
-            if (action != "remove" || !ModelName.IsMatch(id)) throw new Exception("Unknown action.");
+            if (!ModelName.IsMatch(id) || (action != "remove" && action != "update")) throw new Exception("Unknown action.");
+            if (action == "update") return new JobStep { Key = item, Action = action, Title = "Update " + id, Work = s => Pull(s, id) };
             bool win = UseWindowsOllama();
             return new JobStep { Key = item, Action = action, Title = "Remove " + id, Work = s => win ? Sh.Cmd("ollama rm " + id, s.Say, Jobs.Track, 60000) == 0 : Bash(s, "ollama rm '" + id + "'") };
         }
         var a = Catalog.App(id); if (a == null) throw new Exception("Unknown app.");
         string kind = (string)a["kind"], pkg = Catalog.S(a, "pkg"), name = (string)a["name"];
-        if (action == "update" && (kind == "docker" || kind == "stack" || kind == "npm" || kind == "uv")) { var u = Plan(new[] { item }).Last(); u.Needs = null; u.Title = "Update " + name; u.Action = action; return u; }
+        if (action == "update" && (kind == "docker" || kind == "stack" || kind == "npm" || kind == "uv")) { var u = Plan(new[] { item }).Last(); u.Needs = null; u.Title = "Update " + name; u.Action = action;
+            object inst; string was = "";
+            if (Scan.State.TryGetValue("installed", out inst)) ((Dictionary<string, string>)inst).TryGetValue(id, out was);
+            if (was == "stopped")
+            {
+                // Updating starts it, so put it back the way you left it.
+                var run = u.Work; string halt = kind == "docker" ? "docker stop " + id : "cd " + Catalog.S(a, "dir") + (id == "dify" ? "/docker" : "") + " && docker compose stop";
+                u.Work = s => { bool ok = run(s); if (ok) { Bash(s, halt); s.Say("Updated. It was stopped before, so it stays stopped."); } return ok; };
+            }
+            return u; }
         string cap = char.ToUpper(action[0]) + action.Substring(1);
         var step = new JobStep { Key = item, Action = action, Title = (action == "wipe" ? "Delete" : cap) + " " + name };
         if (kind == "winget") step.Work = s => action == "update" ? Winget(s, "upgrade", pkg) : action == "remove" && Winget(s, "uninstall", pkg);
@@ -963,7 +1458,7 @@ static class Server
         Store.Log("Started at " + host);
         string url = "http://" + host + "/#" + token, run = Path.Combine(Store.Dir, "running.txt");
         File.WriteAllText(run, url);
-        Scan.Start();
+        Updates.Start();
         new Thread(() =>
         {
             while (true)
@@ -1006,11 +1501,13 @@ static class Server
             case "/api/state":
                 List<Dict> steps; lock (Jobs.Steps) steps = Jobs.Steps.ToArray().Select(s => s.View()).ToList();
                 object saved; Store.Load().TryGetValue("resume", out saved);
-                return new Dict { { "pc", Scan.State }, { "scanning", Scan.Busy }, { "jobs", steps }, { "running", Jobs.Running }, { "restart", Jobs.NeedsRestart }, { "resume", saved }, { "domain", Private.Domain }, { "domainSaved", Private.Saved("domain") }, { "savedCount", Private.SavedCount } };
+                return new Dict { { "pc", Scan.State }, { "scanning", Scan.Busy }, { "updates", Updates.View() }, { "jobs", steps }, { "running", Jobs.Running }, { "restart", Jobs.NeedsRestart }, { "resume", saved }, { "domain", Private.Domain }, { "domainSaved", Private.Saved("domain") }, { "savedCount", Private.SavedCount } };
             case "/api/log":
                 var st = Jobs.Steps.ToArray().FirstOrDefault(s => s.Id == q.Query("id")); if (st == null) return new Dict { { "lines", new string[0] } };
                 lock (st.Log) return new Dict { { "lines", st.Log.ToArray() } };
-            case "/api/scan": Scan.Start(); return ok;
+            case "/api/check":
+                if (Jobs.Running) throw new Exception("Wait until the current work is finished, then check again.");
+                Updates.Start(); return ok;
             case "/api/install":
                 if (b.ContainsKey("logins")) Installer.SetLogins((Dict)b["logins"], Catalog.B(b, "remember"));
                 var items = Strings(b, "items"); var plan = Installer.Plan(items);
@@ -1021,6 +1518,11 @@ static class Server
                 string item = Catalog.S(b, "item");
                 if (Jobs.Pending(item) != null) throw new Exception("Something is already running for this one. Wait for it to finish.");
                 Jobs.Add(new[] { Installer.Control(item, Catalog.S(b, "action")) }); return ok;
+            case "/api/update":
+                // Ollama first, because newer models can need it. Big model downloads last.
+                var ups = Strings(b, "items").Distinct().Where(x => x.IndexOf(':') > 0 && Jobs.Pending(x) == null)
+                    .OrderBy(x => x.StartsWith("engine:") ? 0 : x.StartsWith("model:") ? 2 : 1).Select(x => Installer.Control(x, "update")).ToList();
+                Jobs.Add(ups); return new Dict { { "ok", true }, { "steps", ups.Count } };
             case "/api/cancel": Jobs.Cancel(); return ok;
             case "/api/terminal": Installer.Terminal(Catalog.S(b, "item")); return ok;
             case "/api/open":

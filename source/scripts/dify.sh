@@ -10,5 +10,6 @@ cd "$R/docker"
 [ -n "$(get_env .env DIFY_AGENT_LOCAL_SANDBOX_AUTH_TOKEN)" ] || set_env .env DIFY_AGENT_LOCAL_SANDBOX_AUTH_TOKEN "$(secret 32)"
 set_env .env EXPOSE_NGINX_PORT 8088
 set_env .env EXPOSE_NGINX_SSL_PORT 8443
+docker compose pull --ignore-pull-failures || die "Could not download the new version."
 docker compose up -d
 wait_ready 8088

@@ -22,5 +22,6 @@ services:
       - OPENAI_BASE_URL=http://host.docker.internal:11434/v1/
       - KHOJ_DEFAULT_CHAT_MODEL=${MODEL:-qwen3}
 Y
+docker compose pull --ignore-pull-failures || die "Could not download the new version."
 docker compose up -d
 wait_ready 42110

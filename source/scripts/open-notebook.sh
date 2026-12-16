@@ -16,5 +16,6 @@ services:
     extra_hosts:
       - "host.docker.internal:host-gateway"
 Y
+docker compose pull --ignore-pull-failures || die "Could not download the new version."
 docker compose up -d
 wait_ready 8502
