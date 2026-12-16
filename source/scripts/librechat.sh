@@ -1,7 +1,7 @@
 set -e
 start_docker
 R=/opt/ai/librechat; mkdir -p /opt/ai
-if [ -d "$R/.git" ]; then cd "$R"; git pull --ff-only || true; else git clone --depth 1 https://github.com/danny-avila/LibreChat "$R"; cd "$R"; fi
+if [ -d "$R/.git" ]; then cd "$R"; git pull --ff-only || die "Could not update the LibreChat files."; else git clone --depth 1 https://github.com/danny-avila/LibreChat "$R"; cd "$R"; fi
 if [ ! -f .env ]; then
   cp .env.example .env
   set_env .env CREDS_KEY "$(secret 32)"; set_env .env CREDS_IV "$(secret 16)"

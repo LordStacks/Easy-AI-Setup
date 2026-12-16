@@ -7,10 +7,12 @@ A Windows app that installs AI for you. Tick what you want, press Install, and i
 ## What it installs
 
 - **93 apps:** assistants such as Claude, ChatGPT and Gemini, code editors, command-line coding agents, image and voice tools, and self-hosted web apps such as Open WebUI, n8n and Dify.
-- **279 models** from the Ollama library, with the sizes that fit your graphics card marked. One button fetches new releases.
+- **279 models** from the Ollama library, with the sizes that fit your graphics cards marked. One button fetches new releases.
 - **Anything else** in the Windows package catalog, or any Ollama or Hugging Face GGUF model by name.
 
-You can install everything at once, see live progress, and later open, update, stop or remove what you installed.
+Gold, silver and bronze stars mark the three most popular picks in each list. Choosing one as a quick pick also selects what it needs, such as Ollama and a model for n8n.
+
+You can install everything at once, see live progress, and later open, stop or remove what you installed, and update what is out of date. The app looks for updates once when you open it, or when you press Check for updates under My AI. An Update button appears only next to something that has a newer version.
 
 ![Choosing models](docs/models.png)
 
@@ -23,6 +25,10 @@ You need Windows 10 or 11 with winget and Microsoft Edge, which are normally alr
 3. Tick what you want and press Install.
 
 Server apps and models run in Ubuntu on Windows (WSL 2). The app adds it when needed, which takes administrator permission and sometimes a restart.
+
+**MLX models:** some models only come in MLX format. On PCs with an NVIDIA card, the app adds Ollama's MLX package by itself (about 1.1 GB) and adds it again after each Ollama update. It needs an NVIDIA driver that supports CUDA 13.
+
+**Graphics cards:** all NVIDIA cards in the PC are counted together. On a PC with AMD or Intel Arc cards and no NVIDIA card, the app uses Ollama for Windows instead, which supports them. That path is new and lightly tested.
 
 **Large models:** by default Windows gives Ubuntu half of your memory. To raise that, create `C:\Users\<you>\.wslconfig` containing:
 
