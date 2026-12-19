@@ -4,6 +4,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Drawing;
 using System.IO;
 using System.Linq;
 using System.Net;
@@ -15,11 +16,12 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Web.Script.Serialization;
+using System.Windows.Forms;
 using Dict = System.Collections.Generic.Dictionary<string, object>;
 
 [assembly: AssemblyTitle("AI Installer")]
 [assembly: AssemblyProduct("AI Installer")]
-[assembly: AssemblyVersion("4.0.0.0")]
+[assembly: AssemblyVersion("4.8.0.0")]
 
 static class Program
 {
@@ -247,9 +249,20 @@ static class Sh
     }
 
     // The script is sent through the pipe rather than the command line, where other programs could see it.
-    const string WslRun = "-d " + Distro + " -u root --exec bash -c \"f=$(mktemp); base64 -d > $f; setsid -w bash $f < /dev/null; c=$?; rm -f $f; exit $c\"";
+    // It is kept in memory, not on Ubuntu's disk: when that disk was full, nothing in Ubuntu could be checked or repaired.
+    const string WslRun = "-d " + Distro + " -u root --exec bash -c \"f=$(mktemp -p /dev/shm || mktemp); base64 -d > $f || exit 97; setsid -w bash $f < /dev/null; c=$?; rm -f $f; exit $c\"";
+    // Asks without starting it.
+    public static bool UbuntuRuns()
+    {
+        bool yes = false; try { Run("wsl.exe", "-l --running -q", l => { if (l.Trim().Equals(Distro, StringComparison.OrdinalIgnoreCase)) yes = true; }, null, 10000); } catch { } return yes;
+    }
+    // While Ubuntu's disk is being changed nothing may start Ubuntu, because any command would do that.
+    static volatile bool resting;
+    public static bool Resting { get { return resting; } }
+    public static void Rest(bool on) { resting = on; }
     public static int Wsl(string script, Action<string> onLine, Action<Process> started, int timeoutMs)
     {
+        if (resting) return -999;
         return Run("wsl.exe", WslRun, onLine, started, timeoutMs, Convert.ToBase64String(Encoding.UTF8.GetBytes(script.Replace("\r", ""))));
     }
     public static string WslCapture(string script, int timeoutMs)
@@ -260,6 +273,7 @@ static class Sh
     }
     public static bool WslReady()
     {
+        if (resting) return false;
         try { return Run("wsl.exe", "-d " + Distro + " -u root --exec true", null, null, 60000) == 0; }
         catch { return false; }
     }
@@ -281,6 +295,7 @@ static class Sh
     // WSL shuts Ubuntu down when nothing on the Windows side is using it, which also stops Docker.
     public static void KeepAlive()
     {
+        if (resting) return;
         try
         {
             if (WslCapture("pgrep -f '[s]leep 2147483000' >/dev/null && echo yes", 20000).Contains("yes")) return;
@@ -341,6 +356,8 @@ static class Admin
             switch (a[2])
             {
                 case "wsl": return Sh.Run("wsl.exe", "--install -d " + Sh.Distro + " --no-launch", Say, null, 0);
+                case "gpu-restart": return Gpus.RestartStopped(Say);
+                case "wsl-update": return Sh.Run("wsl.exe", "--update", Say, null, 0);
                 case "ollama-firewall": return OllamaFirewall(a[3]);
                 case "network": return Network(Ports(a[3]), Ports(a[4]), a.Length > 5 ? a[5] : "");
                 case "autostart-on": return AutostartOn();
@@ -428,6 +445,13 @@ static class Admin
         Say("Autostart is on.");
         return 0;
     }
+    static string Copy { get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "AI Installer", "AI Installer.exe"); } }
+    // The copy only starts things at sign-in. It needs replacing only when that part has changed, not with every version.
+    static readonly Version Enough = new Version(4, 5);
+    public static bool OldCopy()
+    {
+        try { return !File.Exists(Copy) || AssemblyName.GetAssemblyName(Copy).Version < Enough; } catch { return false; }
+    }
     static string X(string s) { return System.Security.SecurityElement.Escape(s); }
 
     // Runs at sign-in: wakes Ubuntu, starts the services and repairs port forwards (Ubuntu's address changes on every boot).
@@ -435,7 +459,9 @@ static class Admin
     {
         try
         {
-            Sh.Wsl("systemctl start docker ollama 2>/dev/null || { service docker start; }", null, null, 180000);
+Store.Log("Sign-in: starting Docker and Ollama");
+            int c = Sh.Wsl(Store.Resource("lib.sh") + "\n" + Store.Resource("models.sh") + "\nis_readonly && echo \"ERROR: Ubuntu's disk is read-only. Open AI Installer to repair it.\"\n! command -v docker >/dev/null || ( start_docker && echo 'Docker is running.' )\n! command -v ollama >/dev/null || { up && echo 'Ollama is running.'; }\n", l => Store.Log("Sign-in: " + l), null, 300000);
+            if (c == -999) Store.Log("Sign-in: Ubuntu took too long to answer");
             Sh.KeepAlive();
             var ours = new HashSet<int>(Catalog.Ports());
             var now = NetState.Forwards().Where(ours.Contains).ToList();
@@ -502,26 +528,78 @@ static class Scan
     {
         var m = Regex.Matches(text, @"version is (\d+(?:\.\d+)+)"); return m.Count == 0 ? "" : m[0].Groups[1].Value;
     }
+    // Whether the sign-in task exists, is switched on, and runs a copy that is new enough.
+    static Dict Auto()
+    {
+        var xml = new StringBuilder(); bool auto = Sh.Run("schtasks.exe", "/Query /XML /TN AI-Installer-Autostart", x => xml.AppendLine(x), null, 15000) == 0;
+        // The task can also be switched off in Windows itself, and it runs its own copy of this program.
+        bool off = auto && Regex.IsMatch(xml.ToString(), "<Settings>(?:(?!</Settings>).)*<Enabled>\\s*false", RegexOptions.Singleline | RegexOptions.IgnoreCase);
+        return new Dict { { "autostart", auto && !off }, { "autostartOff", off }, { "autostartOld", auto && !off && Admin.OldCopy() } };
+    }
+    // Takes a moment instead of the seconds a full check needs, so the switch is right from the start and after a change.
+    public static void LookAuto()
+    {
+        try
+        {
+            var a = Auto(); var d = new Dict(State); foreach (var x in a) d[x.Key] = x.Value;
+            object t; if (d.TryGetValue("troubles", out t) && (bool)a["autostart"] && !(bool)a["autostartOld"]) d["troubles"] = ((List<Dict>)t).Where(x => !Equals(x["kind"], "autostart")).ToList();
+            State = d;
+        }
+        catch (Exception ex) { Store.Log("Autostart: " + ex.Message); }
+    }
+    public static bool Has(string trouble)
+    {
+        object t; return State.TryGetValue("troubles", out t) && ((List<Dict>)t).Any(x => Equals(x["kind"], trouble));
+    }
     static Dict Collect()
     {
         Store.Log("Checking this PC");
         var d = new Dict(); var installed = new Dictionary<string, string>(); var models = new List<Dict>();
-        var work = new List<Thread>(); var l = new object();
+        var work = new List<Thread>(); var l = new object(); var vers = new Dictionary<string, string>();
         Action<Action> go = f => { var t = new Thread(() => { try { f(); } catch { } }) { IsBackground = true }; t.Start(); work.Add(t); };
 
         go(() =>
         {
             bool wsl = Sh.WslReady();
-            string o = !wsl ? "" : Sh.WslCapture(
+            // Lines are kept even if this ends early, and "@end" shows that all of it ran.
+            var seen = new StringBuilder(); int code = 0;
+            if (wsl) try { code = Sh.Wsl(
+                Store.Resource("models.sh") + "\necho \"@disk|$(space)\"\ndisk_facts\nif is_readonly; then dmesg 2>/dev/null | grep -iE 'ext4-fs|i/o error|remounting' | tail -n 6 | sed 's/^/@why|/'; fi\n" +
                 "command -v ollama >/dev/null && { echo @ollama; echo \"@version $(ollama --version 2>&1 | tr '\\n' ' ')\"; }\n" +
                 "command -v docker >/dev/null && echo @docker\n" +
+                "command -v docker >/dev/null && [ -n \"$(ls -A /var/lib/docker/containers 2>/dev/null)\" ] && ! timeout 20 docker info >/dev/null 2>&1 && echo @dockerdown\n" +
                 "command -v nvidia-ctk >/dev/null && echo @gpu\n" +
-                "docker ps -a --format '#{{.Names}}|{{.State}}|{{.Label \"com.docker.compose.project\"}}' 2>/dev/null\n" +
+                "timeout 20 docker ps -a --format '#{{.Names}}|{{.State}}|{{.Label \"com.docker.compose.project\"}}|{{.Label \"org.opencontainers.image.version\"}}' 2>/dev/null\n" +
                 "for d in /opt/odysseus /opt/ai/*/; do [ -d \"$d\" ] && echo \"%$(basename $d)\"; done\n" +
-                "ollama list 2>/dev/null | awk 'NR>1{print \"~\"$1\"|\"$3\" \"$4}'", 90000);
+                "timeout 20 ollama list 2>/dev/null | awk 'NR>1{print \"~\"$1\"|\"$3\" \"$4}'\n" +
+                // Ollama lists nothing while it is not running, so the model folders are read as well.
+                "disk_models\necho \"@store|$(main_store)\"\n" +
+                "leftovers | awk -F'|' '{b[$1]+=$2; if($1==\"old\" || $4>86400) t+=$2} END{printf \"@left|%.0f|%.0f|%.0f\\n\", b[\"old\"], b[\"part\"], t}'\necho @end\n", x => { lock (seen) seen.AppendLine(x); }, null, 120000); } catch (Exception ex) { Store.Log("Ubuntu: " + ex.Message); }
+            string o; lock (seen) o = seen.ToString();
+            var troubles = new List<Dict>(); bool whole = !wsl || Regex.IsMatch(o, @"^@end\s*$", RegexOptions.Multiline);
+            if (!whole)
+            {
+                Store.Log("Ubuntu check did not finish (code " + code + "): " + (o.Length > 600 ? o.Substring(o.Length - 600) : o).Trim());
+                troubles.Add(new Dict { { "kind", "check" }, { "text", "Ubuntu could not be checked completely, so apps or models may be missing from this list. They have not been removed. Restart the computer, then open AI Installer again." } });
+            }
+            var disk = Regex.Match(o, @"^@disk\|(\d+)\|(\d+)", RegexOptions.Multiline); var left = Regex.Match(o, @"^@left\|(\d+)\|(\d+)\|(\d+)", RegexOptions.Multiline);
+            if (disk.Success && double.Parse(disk.Groups[1].Value) < 3221225472)
+                troubles.Add(new Dict { { "kind", "disk" }, { "text", "Ubuntu's disk is full or nearly full: " + Gb(disk.Groups[1].Value) + " GB free of " + Gb(disk.Groups[2].Value) + " GB. Downloads will fail until you add space, clean up or remove models you do not use." } });
+            bool locked = o.Contains("@readonly|"), full = o.Contains("@readonly|full");
+            if (locked)
+            {
+                foreach (Match w in Regex.Matches(o, @"^@why\|(.+?)\s*$", RegexOptions.Multiline)) Store.Log("Ubuntu's disk: " + w.Groups[1].Value);
+                troubles.Clear();
+                if (full) troubles.Add(new Dict { { "kind", "full" }, { "text", "Ubuntu's disk is completely full, so Windows started Ubuntu read-only. Downloads, updates, removing models and Docker cannot work until you add space. Your models and data are still there." } });
+                else troubles.Add(new Dict { { "kind", "readonly" }, { "text", "Ubuntu's disk has errors, so Ubuntu made it read-only to protect your data. Until it is repaired, downloads, updates and Docker cannot work." } });
+            }
+            else if (o.Contains("@dockerdown")) troubles.Add(new Dict { { "kind", "docker" }, { "text", "Docker is not running in Ubuntu, so your server apps are missing from this list. They have not been removed." } });
             lock (l)
             {
                 d["wsl"] = wsl; d["ollama"] = o.Contains("@ollama"); d["docker"] = o.Contains("@docker"); d["gpuDocker"] = o.Contains("@gpu");
+                d["modelDir"] = Regex.Match(o, @"^@store\|(/\S.*?)\s*$", RegexOptions.Multiline).Groups[1].Value; if (disk.Success) { d["ubFree"] = double.Parse(disk.Groups[1].Value) / 1e9; d["ubTotal"] = double.Parse(disk.Groups[2].Value) / 1e9; }
+                d["troubles"] = troubles; d["whole"] = whole; d["readonly"] = locked;
+                d["leftOld"] = left.Success ? double.Parse(left.Groups[1].Value) : 0; d["leftPart"] = left.Success ? double.Parse(left.Groups[2].Value) : 0; d["leftStale"] = left.Success ? double.Parse(left.Groups[3].Value) : 0;
                 d["ollamaVer"] = OllamaVersion(Regex.Match(o, "@version (.*)").Groups[1].Value);
                 var stacks = new Dictionary<string, string>();
                 foreach (var line in o.Split(new[] { '\n' }).Select(x => x.Trim()))
@@ -529,11 +607,12 @@ static class Scan
                     if (line.StartsWith("#"))
                     {
                         var p = line.Substring(1).Split(new[] { '|' }); if (p.Length < 3) continue;
-                        bool up = p[1] == "running";
+                        bool up = p[1] == "running"; string app = p[2] == "" ? p[0] : p[2] == "docker" ? "dify" : p[2];
+                        if (p.Length > 3 && Regex.IsMatch(p[3], @"^v?\d+\.\d") && (p[2] == "" || p[0].Contains(app))) lock (vers) vers[app] = p[3].TrimStart(new[] { 'v' });
                         if (p[2] == "") { var a = Catalog.App(p[0]); if (a != null) installed[p[0]] = up ? "running" : "stopped"; }
                         else { string k = p[2] == "docker" ? "dify" : p[2]; if (up || !stacks.ContainsKey(k)) stacks[k] = up ? "running" : "stopped"; }
                     }
-                    else if (line.StartsWith("~")) { var p = line.Substring(1).Split(new[] { '|' }); models.Add(new Dict { { "name", p[0] }, { "size", p.Length > 1 ? p[1] : "" }, { "where", "Ubuntu" } }); }
+                    else if (line.StartsWith("~")) { var p = line.Substring(1).Split(new[] { '|' }); if (!models.Any(m => (string)m["name"] == p[0] && (string)m["where"] == "Ubuntu")) models.Add(new Dict { { "name", p[0] }, { "size", p.Length > 1 ? p[1] : "" }, { "where", "Ubuntu" } }); }
                 }
                 foreach (var s in stacks) { var a = Catalog.App(s.Key); if (a != null && Catalog.S(a, "kind") == "stack") installed[s.Key] = s.Value; }
             }
@@ -570,8 +649,11 @@ static class Scan
             {
                 d["ollamaWinVer"] = v;
                 var rows = o.Split(new[] { '\n' }).Where(x => Regex.IsMatch(x, @"^\S+:\S+\s+[0-9a-f]{12}")).ToList();
-                d["ollamaWin"] = Regex.IsMatch(o, @"^NAME\s+ID", RegexOptions.Multiline);
+                bool up = Regex.IsMatch(o, @"^NAME\s+ID", RegexOptions.Multiline);
+                d["ollamaWin"] = up || v != "";
                 foreach (var r in rows) { var p = Regex.Split(r.Trim(), @"\s+"); if (!models.Any(m => (string)m["name"] == p[0])) models.Add(new Dict { { "name", p[0] }, { "size", p.Length > 3 ? p[2] + " " + p[3] : "" }, { "where", "Windows" } }); }
+                // Not running, or too slow to answer: read its folder instead.
+                if (!up && v != "") models.AddRange(WindowsModels().Where(x => !models.Any(m => Equals(m["name"], x["name"]))));
             }
         });
         go(() =>
@@ -585,8 +667,11 @@ static class Scan
                 cards.Add(new Dict { { "name", m.Groups[1].Value.Trim() }, { "vram", size } });
             }
             var other = new List<string>(); var usable = new List<Dict>();
-            string all = Sh.CmdCapture("powershell -NoProfile -Command \"(Get-CimInstance Win32_VideoController).Name\"", 30000);
-            foreach (var n in all.Split(new[] { '\n' }).Select(x => x.Trim())) if (Regex.IsMatch(n, "^(AMD|Intel|Radeon)", RegexOptions.IgnoreCase))
+            // Cards that Windows has stopped are missing from nvidia-smi, so without this they would go unnoticed.
+            var stopped = new List<Dict>(); var names = new List<string>();
+            foreach (var x in Gpus.All()) if (x[1] == "0") names.Add(x[0]); else stopped.Add(new Dict { { "name", x[0] }, { "code", x[1] }, { "maker", Gpus.Maker(x[2]) } });
+            Store.Log("Graphics cards: " + cards.Count + " ready in the NVIDIA driver, " + names.Count + " working in Windows" + (stopped.Count == 0 ? "" : ", stopped by Windows: " + string.Join(", ", stopped.Select(x => x["name"] + " (error " + x["code"] + ")"))));
+            foreach (var n in names) if (Regex.IsMatch(n, "^(AMD|Intel|Radeon)", RegexOptions.IgnoreCase))
             {
                 double size = Math.Round(Vram(n) / 1073741824.0);
                 // Graphics built into a processor have little memory of their own and are not worth counting.
@@ -594,23 +679,79 @@ static class Scan
                 else other.Add(n);
             }
             string brand = cards.Count > 0 ? "nvidia" : usable.Count > 0 ? "other" : ""; if (cards.Count == 0) cards = usable;
-            lock (l) { d["gpus"] = cards; d["otherGpus"] = other; d["brand"] = brand; d["gpu"] = brand == "nvidia" ? (string)cards[0]["name"] : ""; d["vram"] = total; }
+            lock (l) { d["gpus"] = cards; d["stoppedGpus"] = stopped; d["otherGpus"] = other; d["brand"] = brand; d["gpu"] = brand == "nvidia" ? (string)cards[0]["name"] : ""; d["vram"] = total; }
         });
         go(() =>
         {
             var fwd = NetState.Forwards();
-            bool auto = Sh.Run("schtasks.exe", "/Query /TN AI-Installer-Autostart", null, null, 15000) == 0;
-            lock (l) { d["shared"] = fwd; d["autostart"] = auto; }
+            var auto = Auto(); lock (l) { d["shared"] = fwd; foreach (var x in auto) d[x.Key] = x.Value; }
         });
         foreach (var t in work) t.Join(150000);
         lock (l)
         {
+            // Ubuntu's disk is a file on a Windows drive, so it can only fill up as far as that drive allows.
+            try { string home = Disk.Folder(); if (home != null) d["ubHost"] = new DriveInfo(Path.GetPathRoot(home)).AvailableFreeSpace / 1e9; } catch { }
+            d["modelsInWindows"] = Installer.UseWindowsOllama(d);
             try { var di = new DriveInfo(Path.GetPathRoot(Store.Dir)); d["diskFree"] = Math.Round(di.AvailableFreeSpace / 1e9, 1); d["diskTotal"] = Math.Round(di.TotalSize / 1e9, 1); } catch { }
             d["ram"] = Ram(); d["lan"] = NetState.LanIp();
-            Store.Log("Checked: " + installed.Count + " apps, " + models.Count + " models");
-            d["installed"] = installed; d["models"] = models; d["ready"] = true;
+            // Windows programs can also reach Ollama in Ubuntu, so the same model can be reported twice.
+            models = models.Where(m => (string)m["where"] == "Ubuntu" || !models.Any(x => (string)x["where"] == "Ubuntu" && Equals(x["name"], m["name"]))).ToList();
+            object w, t2; Store.Log("Checked: " + installed.Count + " apps, " + models.Count + " models" + (d.TryGetValue("troubles", out t2) ? string.Concat(((List<Dict>)t2).Select(x => ". " + x["text"])) : ""));
+            var extra = new List<Dict>(); object g0;
+            if (d.TryGetValue("stoppedGpus", out g0) && ((List<Dict>)g0).Count > 0)
+            {
+                var bad = (List<Dict>)g0; int good = d.TryGetValue("gpus", out g0) ? ((List<Dict>)g0).Count : 0;
+                extra.Add(new Dict { { "kind", "gpu" }, { "text", bad.Count + " of your " + (good + bad.Count) + " graphics cards " + (bad.Count == 1 ? "is" : "are") + " detected but offline, so models cannot use " + (bad.Count == 1 ? "it" : "them") + ": " + string.Join(", ", bad.GroupBy(x => x["name"] + " (error " + x["code"] + ")").Select(x => (x.Count() > 1 ? x.Count() + " x " : "") + x.Key)) + ". " + (bad.Count == 1 ? Gpus.Advice(bad.Select(x => x["code"].ToString())).Replace("They are", "It is").Replace("They have", "It has").Replace("switches them", "switches it").Replace("the cards'", "the card's") : Gpus.Advice(bad.Select(x => x["code"].ToString()))) } });
+            }
+            if (Catalog.B(d, "autostartOff")) extra.Add(new Dict { { "kind", "autostart" }, { "text", "Starting your AI apps at sign-in is switched off in Windows, so they did not start by themselves." } });
+            else if (Catalog.B(d, "autostartOld")) extra.Add(new Dict { { "kind", "autostart" }, { "text", "Starting your AI apps at sign-in still uses an older AI Installer." } });
+            if (!d.TryGetValue("whole", out w)) { d["whole"] = false; d["troubles"] = new List<Dict> { new Dict { { "kind", "check" }, { "text", "Ubuntu did not answer in time, so apps or models may be missing from this list. They have not been removed." } } }; }
+            ((List<Dict>)d["troubles"]).AddRange(extra); foreach (var x in extra) Store.Log(x["text"].ToString());
+            d["installed"] = installed; d["versions"] = vers; d["models"] = models; d["ready"] = true;
             return new Dict(d);
         }
+    }
+    static string Gb(string bytes) { return (double.Parse(bytes) / 1e9).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture); }
+    public static string WindowsDir { get { return Environment.GetEnvironmentVariable("OLLAMA_MODELS", EnvironmentVariableTarget.User) ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".ollama", "models"); } }
+    // Opens the folder with the model files in File Explorer.
+    public static void OpenModels()
+    {
+        string linux = Catalog.S(State, "modelDir"), open = null;
+        if (linux == "") open = Directory.Exists(WindowsDir) ? WindowsDir : null;
+        else
+        {
+            if (Sh.Resting) throw new Exception("Ubuntu's disk is being changed. Wait until that is finished.");
+            if (!Sh.WslReady()) throw new Exception("Ubuntu did not start, so its folder cannot be opened.");
+            // Models often sit in a private folder of Ubuntu's administrator. This gives Windows a read-only view of just the models.
+            var view = Regex.Match(Sh.WslCapture(Store.Resource("models.sh") + "\nview\n", 60000), @"^@view\|(/\S+)\s*$", RegexOptions.Multiline);
+            if (view.Success) { linux = view.Groups[1].Value; Sh.KeepAlive(); }
+            // Newer and older names for the same place.
+            foreach (var host in new[] { @"\\wsl.localhost\", @"\\wsl$\" })
+            {
+                string p = host + Sh.Distro + linux.Replace('/', '\\'); try { Directory.GetDirectories(p); open = p; break; } catch { }
+            }
+            if (open == null) throw new Exception("Windows could not open this folder. It may belong to another user in Ubuntu: " + linux);
+        }
+        if (open == null) throw new Exception("No model folder was found yet. Add a model first.");
+        Process.Start(new ProcessStartInfo("explorer.exe", "\"" + open + "\"") { UseShellExecute = false });
+    }
+    static List<Dict> WindowsModels()
+    {
+        var r = new List<Dict>();
+        string dir = Environment.GetEnvironmentVariable("OLLAMA_MODELS", EnvironmentVariableTarget.User) ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".ollama", "models");
+        foreach (var tree in new[] { "manifests-v2", "manifests" })
+        {
+            string root = Path.Combine(dir, tree); if (!Directory.Exists(root)) continue;
+            foreach (var f in Directory.GetFiles(root, "*", SearchOption.AllDirectories))
+            {
+                var p = f.Substring(root.Length + 1).Split(new[] { '\\', '/' }); if (p.Length != 4 || p[3].StartsWith(".")) continue;
+                string host = Regex.Replace(p[0], "%3a", ":", RegexOptions.IgnoreCase), name = (host == "registry.ollama.ai" || host == "ollama.com" ? (p[1] == "library" ? "" : p[1] + "/") : host + "/" + p[1] + "/") + p[2] + ":" + p[3];
+                if (r.Any(x => Equals(x["name"], name))) continue;
+                double size = 0; try { size = Regex.Matches(File.ReadAllText(f), "\"size\"\\s*:\\s*(\\d+)").Cast<Match>().Sum(m => double.Parse(m.Groups[1].Value)); } catch { }
+                r.Add(new Dict { { "name", name }, { "size", size < 1e9 ? "" : Gb(size.ToString("0")) + " GB" }, { "where", "Windows" } });
+            }
+        }
+        return r;
     }
     // Windows reports at most 4 GB through the usual route, so this reads the driver's own figure.
     static double Vram(string name)
@@ -637,7 +778,348 @@ static class Scan
     [StructLayout(LayoutKind.Sequential)]
     class MemStatus { public uint len = 64; public uint load; public ulong total, avail, a, b, c, d, e; }
     [DllImport("kernel32.dll")] static extern bool GlobalMemoryStatusEx([In, Out] MemStatus m);
+    public static bool Memory(out double total, out double free) { var m = new MemStatus(); bool ok = GlobalMemoryStatusEx(m); total = m.total; free = m.avail; return ok; }
     static double Ram() { try { var m = new MemStatus(); return GlobalMemoryStatusEx(m) ? Math.Round(m.total / 1073741824.0) : 0; } catch { return 0; } }
+}
+
+// ------------------------------------------------------------------ graphics cards that Windows has stopped
+
+static class Gpus
+{
+    // Name, error code (0 means it works) and device id of every real graphics card.
+    public static List<string[]> All()
+    {
+        // The second part finds cards without any driver. Windows does not count those as graphics cards yet.
+        string o = Sh.CmdCapture("powershell -NoProfile -Command \"Get-CimInstance Win32_VideoController | ForEach-Object { $_.Name + '|' + $_.ConfigManagerErrorCode + '|' + $_.PNPDeviceID }; Get-CimInstance Win32_PnPEntity -Filter 'ConfigManagerErrorCode=28' | Where-Object { $_.CompatibleID -match 'CC_03' } | ForEach-Object { $_.Name + '|28|' + $_.PNPDeviceID }\"", 40000);
+        var r = new List<string[]>();
+        foreach (var x in o.Split(new[] { '\n' }).Select(y => y.Trim().Split(new[] { '|' })).Where(y => y.Length == 3 && Regex.IsMatch(y[1], @"^\d+$") && Regex.IsMatch(y[2], @"^PCI\\[A-Za-z0-9_&\\]+$")))
+        {
+            if (r.Any(y => y[2] == x[2])) continue;
+            string maker = Maker(x[2]);
+            // With its stand-in driver Windows shows a picture, but no model can use the card.
+            if (maker != "" && !Regex.IsMatch(x[0], "NVIDIA|GeForce|Quadro|TITAN|Tesla|RTX|AMD|Radeon|Intel", RegexOptions.IgnoreCase)) { x[0] = maker + " graphics card"; if (x[1] == "0") x[1] = "28"; }
+            r.Add(x);
+        }
+        return r;
+    }
+    public static string Maker(string id) { return id.Contains("VEN_10DE") ? "NVIDIA" : id.Contains("VEN_1002") ? "AMD" : id.Contains("VEN_8086") ? "Intel" : ""; }
+    // What the error most likely means, in plain words.
+    public static string Advice(IEnumerable<string> codes)
+    {
+        var c = codes.Distinct().ToList();
+        if (c.All(x => x == "22")) return "They are switched off in Device Manager. Restart cards switches them on again.";
+        if (c.All(x => x == "28")) return "They have no graphics driver, so one needs to be installed.";
+        return "The graphics driver may need to be installed again or updated. If a new driver does not help, check the cards' power cables and slots.";
+    }
+    public static void DriverPage(string maker)
+    {
+        Process.Start(new ProcessStartInfo(maker == "AMD" ? "https://www.amd.com/en/support" : maker == "Intel" ? "https://www.intel.com/content/www/us/en/download-center/home.html" : "https://www.nvidia.com/en-us/drivers/") { UseShellExecute = true });
+    }
+    // Needs administrator rights. Only touches cards that are not working anyway.
+    public static int RestartStopped(Action<string> say)
+    {
+        foreach (var x in All().Where(y => y[1] != "0"))
+        {
+            say("Restarting " + x[0] + "...");
+            Sh.Run("pnputil.exe", (x[1] == "22" ? "/enable-device" : "/restart-device") + " \"" + x[2] + "\"", say, null, 60000);
+        }
+        return 0;
+    }
+    public static bool Restart(JobStep s)
+    {
+        int c = Sh.Elevate("gpu-restart", s.Say); if (c == 1223) return false;
+        Thread.Sleep(8000);
+        var all = All(); var bad = all.Where(x => x[1] != "0").ToList();
+        if (all.Count > 0 && bad.Count == 0) { s.Say("All " + all.Count + " graphics cards work in Windows again. Restart the computer once, so that Ollama uses them too."); return true; }
+        s.Say("This did not bring them back. What usually helps, in this order:");
+        s.Say("1. Shut the PC down, switch off its power supply for a minute, then start it again.");
+        s.Say("2. Install the NVIDIA driver again and choose Custom, then Perform a clean installation.");
+        s.Say("3. With the power off, check that each card sits firmly in its slot and has its own power cables. Then try the cards one at a time.");
+        s.Say("ERROR: " + bad.Count + " of " + all.Count + " graphics cards are still stopped by Windows. The log of this step says what to try next."); return false;
+    }
+}
+
+// ------------------------------------------------------------------ how busy this computer is
+
+// Read only when the System page asks, and at most every 10 seconds. Nothing runs in the background otherwise.
+static class Usage
+{
+    static readonly object gate = new object();
+    static Dict last = null, slow = new Dict(); static bool busy, measuring; static string wsl; static DateTime at = DateTime.MinValue, slowAt = DateTime.MinValue;
+
+    public static Dict View(bool force)
+    {
+        lock (gate)
+        {
+            if (!busy && ((DateTime.UtcNow - at).TotalSeconds > 10 || force))
+            {
+                busy = true;
+                new Thread(() =>
+                {
+                    Dict d = null; try { d = Read(force, false); } catch (Exception ex) { Store.Log("Usage: " + ex.Message); }
+                    lock (gate) { if (d != null) last = d; at = DateTime.UtcNow; busy = false; }
+                }) { IsBackground = true }.Start();
+            }
+            return new Dict { { "busy", busy || measuring }, { "data", last } };
+        }
+    }
+    // For the icon next to the clock: skips the slower parts, never wakes Ubuntu, and reads at most every 30 seconds.
+    static Dict small; static bool looking; static DateTime smallAt = DateTime.MinValue;
+    public static Dict Glance(out bool reading)
+    {
+        lock (gate)
+        {
+            if (last != null && (DateTime.UtcNow - at).TotalSeconds < 30) { reading = false; return last; }
+            double age = (DateTime.UtcNow - smallAt).TotalSeconds;
+            if (age >= 30 && !looking)
+            {
+                looking = true;
+                new Thread(() =>
+                {
+                    Dict d = null; try { d = Read(false, true); } catch (Exception ex) { Store.Log("Usage: " + ex.Message); }
+                    lock (gate) { if (d != null) small = d; smallAt = DateTime.UtcNow; looking = false; }
+                }) { IsBackground = true }.Start();
+            }
+            // Numbers from more than a minute ago would mislead, so nothing is shown until the new ones are in.
+            reading = looking; return age < 60 ? small : null;
+        }
+    }
+    public static void Forget() { lock (gate) { at = DateTime.MinValue; slowAt = DateTime.MinValue; wsl = null; } }
+
+    // Runs inside Ubuntu. Everything here only reads.
+    const string Quick = @"
+echo ""@mem|$(awk '/^MemTotal/{t=$2}/^MemAvailable/{a=$2}END{printf ""%.0f|%.0f"",t*1024,(t-a)*1024}' /proc/meminfo)""
+disk_facts
+! answers || echo ""@ps|$(curl -s --max-time 5 http://127.0.0.1:11434/api/ps)""
+! docker info >/dev/null 2>&1 || timeout 15 docker stats --no-stream --format '@c|{{.Name}}|{{.CPUPerc}}|{{.MemUsage}}' 2>/dev/null
+";
+    const string Slow = @"
+s=0; while IFS= read -r d; do n=$(timeout 40 du -sB1 ""$d/blobs"" | cut -f1); s=$((s + ${n:-0})); done < <(stores); echo ""@models|$s""
+echo ""@docker|$(timeout 40 du -sxB1 /var/lib/docker 2>/dev/null | cut -f1)""
+";
+    static Dict Read(bool force, bool light)
+    {
+        var d = new Dict(); var l = new object(); var work = new List<Thread>();
+        Action<Action> go = f => { var t = new Thread(() => { try { f(); } catch { } }) { IsBackground = true }; t.Start(); work.Add(t); };
+        go(() =>
+        {
+            string name = ""; try { using (var k = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(@"HARDWARE\DESCRIPTION\System\CentralProcessor\0")) name = Regex.Replace((string)k.GetValue("ProcessorNameString"), @"\s+", " ").Trim(); } catch { }
+            lock (l) { d["cpu"] = name; d["threads"] = Environment.ProcessorCount; }
+            long i1, k1, u1, i2, k2, u2;
+            if (!GetSystemTimes(out i1, out k1, out u1)) return; Thread.Sleep(1000); if (!GetSystemTimes(out i2, out k2, out u2)) return;
+            double all = (k2 - k1) + (u2 - u1); if (all > 0) lock (l) d["cpuUse"] = Math.Round(Math.Max(0, 100 * (all - (i2 - i1)) / all));
+        });
+        go(() => { double total, free; if (Scan.Memory(out total, out free)) lock (l) { d["ram"] = total; d["ramUse"] = total - free; } });
+        go(() =>
+        {
+            var g = new List<Dict>();
+            foreach (var r in Sh.CmdCapture("nvidia-smi --query-gpu=name,utilization.gpu,memory.used,memory.total,temperature.gpu,power.draw --format=csv,noheader,nounits", 15000).Split(new[] { '\n' }))
+            {
+                var p = r.Split(new[] { ',' }).Select(x => x.Trim()).ToArray(); if (p.Length != 6 || Num(p[3]) == null) continue;
+                g.Add(new Dict { { "name", p[0] }, { "use", Num(p[1]) }, { "mem", Num(p[2]) * 1048576 }, { "memAll", Num(p[3]) * 1048576 }, { "temp", Num(p[4]) }, { "watt", Num(p[5]) } });
+            }
+            lock (l) d["gpus"] = g;
+        });
+        go(() =>
+        {
+            var v = new List<Dict>(); string linux = Root(Disk.Folder()), win = Root(Environment.GetEnvironmentVariable("OLLAMA_MODELS", EnvironmentVariableTarget.User) ?? Environment.GetFolderPath(Environment.SpecialFolder.UserProfile));
+            foreach (var x in DriveInfo.GetDrives()) try
+            {
+                if (x.DriveType != DriveType.Fixed && x.DriveType != DriveType.Removable || !x.IsReady || x.TotalSize <= 0) continue;
+                var holds = new List<string>(); if (x.Name.Equals(linux, StringComparison.OrdinalIgnoreCase)) holds.Add("Ubuntu, with its models and server apps");
+                if (Catalog.B(Scan.State, "ollamaWin") && x.Name.Equals(win, StringComparison.OrdinalIgnoreCase)) holds.Add("models of Ollama for Windows");
+                v.Add(new Dict { { "name", x.Name.TrimEnd(new[] { '\\' }) }, { "label", x.VolumeLabel }, { "total", (double)x.TotalSize }, { "free", (double)x.AvailableFreeSpace }, { "holds", string.Join(" and ", holds) } });
+            }
+            catch { }
+            lock (l) d["drives"] = v;
+        });
+        go(() =>
+        {
+            // Asking would start Ubuntu up again in the middle of the work on its disk.
+            if (Sh.Resting) { lock (l) d["resting"] = true; return; }
+            if (!Catalog.B(Scan.State, "wsl") || light && !Sh.UbuntuRuns()) return;
+            string o = Sh.WslCapture(Store.Resource("models.sh") + (light ? Quick.Substring(0, Quick.IndexOf("! docker info")) : Quick) + "echo @end\n", 60000);
+            if (!o.Contains("@end")) return;
+            var u = Disk.Parse(o); if (u == null) return;
+            var m = Regex.Match(o, @"^@mem\|(\d+)\|(\d+)", RegexOptions.Multiline); if (m.Success) { u["ram"] = double.Parse(m.Groups[1].Value); u["ramUse"] = double.Parse(m.Groups[2].Value); }
+            if (light) { m = Regex.Match(o, @"^@ps\|(.+)$", RegexOptions.Multiline); lock (l) { d["ubuntu"] = u; if (m.Success) d["loaded"] = Loaded(m.Groups[1].Value); } return; }
+            if (string.IsNullOrEmpty(wsl)) wsl = Disk.Version(); u["wsl"] = wsl;
+            Measure(force);
+            lock (gate) foreach (var x in slow) u[x.Key] = x.Value;
+            u["most"] = Disk.Most((double)u["disk"]); u["canGrow"] = Disk.CanGrow(Catalog.S(u, "wsl"));
+            var apps = new List<Dict>();
+            foreach (Match c in Regex.Matches(o, @"^@c\|([^|]+)\|([\d.]+)%\|([\d.]+)\s*([KMGT]?i?B)", RegexOptions.Multiline))
+                apps.Add(new Dict { { "name", c.Groups[1].Value }, { "cpu", Math.Round(Num(c.Groups[2].Value).Value / Environment.ProcessorCount, 1) }, { "mem", Num(c.Groups[3].Value) * Math.Pow(1024, "BKMGT".IndexOf(c.Groups[4].Value[0])) } });
+            m = Regex.Match(o, @"^@ps\|(.+)$", RegexOptions.Multiline);
+            lock (l) { d["ubuntu"] = u; d["apps"] = apps; if (m.Success) d["loaded"] = Loaded(m.Groups[1].Value); }
+        });
+        go(() =>
+        {
+            if (Catalog.B(Scan.State, "ollama") || !Catalog.B(Scan.State, "ollamaWin")) return;
+            string o = Sh.CmdCapture("curl.exe -s --max-time 5 http://127.0.0.1:11434/api/ps", 10000); lock (l) d["loaded"] = Loaded(o);
+        });
+        foreach (var t in work) t.Join(125000);
+        lock (l) { d["at"] = DateTime.Now.ToString("HH:mm:ss"); return new Dict(d); }
+    }
+    // Adding up folders takes longer, so it happens apart from the rest and at most every 15 minutes.
+    static void Measure(bool force)
+    {
+        lock (gate) { if (measuring || !force && (DateTime.UtcNow - slowAt).TotalMinutes < 15) return; measuring = true; }
+        new Thread(() =>
+        {
+            var n = new Dict();
+            try
+            {
+                string o = Sh.WslCapture(Store.Resource("models.sh") + Slow, 120000);
+                foreach (var k in new[] { "models", "docker" }) { var m = Regex.Match(o, "^@" + k + @"\|(\d+)", RegexOptions.Multiline); if (m.Success) n[k] = double.Parse(m.Groups[1].Value); }
+            }
+            catch (Exception ex) { Store.Log("Usage: " + ex.Message); }
+            object u;
+            lock (gate)
+            {
+                slow = n; slowAt = DateTime.UtcNow; measuring = false;
+                // A new copy, because the old one may be on its way to the page right now.
+                if (last != null && last.TryGetValue("ubuntu", out u)) { var c = new Dict((Dict)u); foreach (var x in n) c[x.Key] = x.Value; last = new Dict(last); last["ubuntu"] = c; }
+            }
+        }) { IsBackground = true }.Start();
+    }
+    static List<Dict> Loaded(string json)
+    {
+        var r = new List<Dict>(); object v;
+        try
+        {
+            if (Store.Json().Deserialize<Dict>(json).TryGetValue("models", out v) && v is ArrayList)
+                foreach (Dict m in (ArrayList)v) r.Add(new Dict { { "name", Catalog.S(m, "name") }, { "size", m.ContainsKey("size") ? Convert.ToDouble(m["size"]) : 0 }, { "gpu", m.ContainsKey("size_vram") ? Convert.ToDouble(m["size_vram"]) : 0 } });
+        }
+        catch { }
+        return r;
+    }
+    static string Root(string path) { try { return string.IsNullOrEmpty(path) ? "" : Path.GetPathRoot(path); } catch { return ""; } }
+    static double? Num(string s) { double n; return double.TryParse(s, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out n) ? n : (double?)null; }
+    [DllImport("kernel32.dll")] static extern bool GetSystemTimes(out long idle, out long kernel, out long user);
+}
+
+// ------------------------------------------------------------------ the size of Ubuntu's disk
+
+// Ubuntu lives in one big file on a Windows drive. That file only takes the space it uses, but it has an upper limit.
+static class Disk
+{
+    const double GiB = 1073741824.0, Spare = 20e9;
+    static string File_(out string folder)
+    {
+        folder = null; string file = null;
+        try
+        {
+            using (var k = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Lxss"))
+                if (k != null) foreach (var n in k.GetSubKeyNames()) using (var d = k.OpenSubKey(n))
+                    if (d != null && Sh.Distro.Equals(d.GetValue("DistributionName") as string)) { folder = d.GetValue("BasePath") as string; file = d.GetValue("VhdFileName") as string ?? "ext4.vhdx"; }
+        }
+        catch { }
+        if (string.IsNullOrEmpty(folder)) { folder = null; return null; }
+        if (folder.StartsWith(@"\\?\")) folder = folder.Substring(4);
+        return Path.Combine(folder, file);
+    }
+    public static string Folder() { string f; File_(out f); return f; }
+
+    // Reads "@fs" and "@dev" lines: what fits on the disk, and how big the disk itself is.
+    public static Dict Parse(string o)
+    {
+        var f = Regex.Match(o, @"^@fs\|(\d+)\|(\d+)\|(\d+)", RegexOptions.Multiline); if (!f.Success) return null;
+        var v = Regex.Match(o, @"^@dev\|(\d+)", RegexOptions.Multiline);
+        return new Dict { { "readonly", o.Contains("@readonly") }, { "total", double.Parse(f.Groups[1].Value) }, { "used", double.Parse(f.Groups[2].Value) }, { "free", double.Parse(f.Groups[3].Value) }, { "disk", v.Success ? double.Parse(v.Groups[1].Value) : 0 } };
+    }
+    static Dict Now()
+    {
+        return Parse(Sh.WslCapture(Store.Resource("models.sh") + "\ndisk_facts\n", 90000));
+    }
+    // The biggest size that the Windows drive can really fill, with some room kept for Windows. 0 if unknown.
+    public static double Most(double disk)
+    {
+        try
+        {
+            string folder, file = File_(out folder); if (file == null || !File.Exists(file) || disk <= 0) return 0;
+            return Math.Max(0, Math.Min(16000 * GiB, Math.Floor((new FileInfo(file).Length + new DriveInfo(Path.GetPathRoot(folder)).AvailableFreeSpace - Spare) / GiB) * GiB));
+        }
+        catch { return 0; }
+    }
+    public static string Version()
+    {
+        string v = ""; try { Sh.Run("wsl.exe", "--version", x => { var m = Regex.Match(x, @"\d+\.\d+\.\d+"); if (v == "" && m.Success) v = m.Value; }, null, 20000); } catch { } return v;
+    }
+    public static bool CanGrow(string wsl) { return wsl != "" && !Updates.Newer(wsl, "2.5.0"); }
+
+    static string Size(double b) { return (b / 1e9).ToString("0", System.Globalization.CultureInfo.InvariantCulture) + " GB"; }
+
+    // Copies the data of your apps to the Windows side before anything is repaired. Models are left out, they can be downloaded again.
+    static bool Backup(JobStep s)
+    {
+        string dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "AI Installer backup"), file = Path.Combine(dir, "ubuntu-" + DateTime.Now.ToString("yyyyMMdd-HHmmss") + ".tar");
+        Directory.CreateDirectory(dir); s.Say("Backing up the data of your apps first. Models are left out, because they can be downloaded again.");
+        const string what = "cd /; L=''; for d in var/lib/docker/volumes opt home root etc; do [ ! -e $d ] || L=\"$L $d\"; done\nX='--exclude=*/.ollama/models --exclude=*/.cache'\n";
+        var m = Regex.Match(Sh.WslCapture(what + "echo \"@size|$(du -scB1 $X $L 2>/dev/null | tail -n1 | cut -f1)\"\n", 600000), @"^@size\|(\d+)", RegexOptions.Multiline);
+        double size = m.Success ? double.Parse(m.Groups[1].Value) : 0, free = new DriveInfo(Path.GetPathRoot(dir)).AvailableFreeSpace;
+        if (size <= 0) { s.Say("ERROR: The data could not be read, so nothing was repaired."); return false; }
+        if (size + Spare > free) { s.Say("ERROR: The backup needs " + Size(size) + ", and the Windows drive has " + Size(free) + " free. Nothing was repaired."); return false; }
+        int bad = 0; Action<string> line = x => { if (x.Contains("tar:") && !x.Contains("Exiting with failure")) bad++; if (bad < 30) s.Say(x); };
+        int c;
+        using (new System.Threading.Timer(_ => { try { double h = new FileInfo(file).Length; s.Progress = Math.Min(1, h / size); s.Note = "Backed up " + Size(h) + " of about " + Size(size); } catch { } }, null, 3000, 3000))
+            c = Jobs.Wsl(s, what + "T=$(wslpath -u '" + file.Replace("'", "'\\''") + "') || exit 9\ntar --one-file-system --ignore-failed-read --warning=no-file-ignored --warning=no-file-changed --warning=no-file-removed $X -cf \"$T\" $L\n", line);
+        s.Progress = -1;
+        if (Jobs.Cancelled) return false;
+        if (!File.Exists(file) || new FileInfo(file).Length < 10240 || c != 0 && c != 1 && bad == 0) { s.Say("ERROR: The backup could not be made, so nothing was repaired."); return false; }
+        if (bad > 0) { s.Say("ERROR: " + bad + " files could not be read. The rest is saved in " + file + ". Nothing was repaired. To go on without those files, repair again and untick the backup."); return false; }
+        s.Say("Backup saved: " + file + " (" + Size(new FileInfo(file).Length) + "). It can contain passwords of your apps, so keep it private."); return true;
+    }
+    // Windows checks and repairs a disk whenever it changes its size, so a repair is the smallest possible growth.
+    public static bool Repair(JobStep s, bool backup) { return Grow(s, 2, backup); }
+    public static bool Grow(JobStep s, double add, bool backup)
+    {
+        s.Say("Checking the disk...");
+        if (!CanGrow(Version())) { s.Say("ERROR: This needs WSL 2.5 or newer. On the System page, press Update WSL first."); return false; }
+        var was = Now(); double disk = was == null ? 0 : (double)was["disk"], most = Most(disk);
+        if (disk <= 0 || most <= 0) { s.Say("ERROR: The size of Ubuntu's disk could not be read, so nothing was changed."); return false; }
+        // Asking Windows for a smaller size would shrink the disk, so the new size must always be larger than the real one.
+        double want = Math.Min(Math.Ceiling((disk + add * 1e9) / GiB) * GiB, most);
+        if (add < 1 || want < disk + GiB) { s.Say("ERROR: The Windows drive does not have enough free space for a bigger disk. Nothing was changed."); return false; }
+        string on = Sh.WslCapture("docker info >/dev/null 2>&1 && echo docker\ncurl -s -o /dev/null --max-time 3 http://127.0.0.1:11434/ && echo ollama\n", 60000);
+        if (Jobs.Cancelled || backup && !Backup(s) || Jobs.Cancelled) return false;
+        bool done = false; string text = "";
+        Sh.Rest(true);
+        try
+        {
+            s.Say("Stopping Ubuntu...");
+            for (int i = 0; i < 3 && !done; i++)
+            {
+                Sh.Run("wsl.exe", "--shutdown", null, null, 90000); Thread.Sleep(4000);
+                s.Say("Growing the disk from " + Size(disk) + " to " + Size(want) + ". Windows also checks it for errors. This can take several minutes. Leave the PC on.");
+                // Not stoppable on purpose: ending this halfway is the one thing that could do harm.
+                var sb = new StringBuilder();
+                int c = Sh.Run("wsl.exe", "--manage " + Sh.Distro + " --resize " + (want / GiB).ToString("0") + "GB", x => { lock (sb) sb.AppendLine(x); s.Say(x); }, null, 0);
+                done = c == 0; lock (sb) text = sb.ToString();
+                // Something started Ubuntu again in between. Only then is it worth another try.
+                if (!done && !Regex.IsMatch(text, "in use|--shutdown|NOT_STOPPED", RegexOptions.IgnoreCase)) break;
+            }
+        }
+        finally { Sh.Rest(false); Usage.Forget(); }
+        s.Say("Starting Ubuntu again...");
+        var now = Now();
+        bool fixedNow = (bool)was["readonly"] && now != null && !(bool)now["readonly"];
+        if (on.Contains("docker") || fixedNow) Sh.WslCapture(Store.Resource("lib.sh") + "\nstart_docker\n", 90000);
+        if (on.Contains("ollama") || fixedNow) Sh.WslCapture(Store.Resource("models.sh") + "\nup\n", 90000);
+        if (on.Trim() != "" || fixedNow) Sh.KeepAlive();
+        if (now == null) { s.Say("ERROR: Ubuntu did not answer afterwards. Restart the computer, then look at the System page."); return false; }
+        if ((double)now["total"] <= (double)was["total"]) { s.Say("ERROR: Windows could not make the disk bigger. Its size is still " + Size((double)now["total"]) + ". The lines above say why."); return false; }
+        if ((bool)now["readonly"]) { s.Say("ERROR: The disk is bigger but still read-only, so the repair did not hold. Do not delete anything. Restart the computer and look here again."); return false; }
+        if (fixedNow) s.Say("The disk can be written to again.");
+        s.Say("Done. Ubuntu's disk now holds " + Size((double)now["total"]) + ", with " + Size((double)now["free"]) + " free."); return true;
+    }
+    public static bool UpdateWsl(JobStep s)
+    {
+        s.Say("Updating WSL, the part of Windows that runs Ubuntu. Ubuntu stops for a moment.");
+        Sh.Rest(true); int c; try { c = Sh.Elevate("wsl-update", s.Say); } finally { Sh.Rest(false); Usage.Forget(); }
+        string v = Version(); if (c == 0 && CanGrow(v)) { s.Say("WSL is now version " + v + "."); return true; }
+        if (c != 1223) s.Say("ERROR: WSL could not be updated. Restart the computer and try again."); return false;
+    }
 }
 
 // ------------------------------------------------------------------ looking for new versions
@@ -652,19 +1134,28 @@ static class Updates
     static readonly HashSet<string> finished = new HashSet<string>();
     static List<string> unsure = new List<string>();
     static bool busy; static string when = "";
+    // Set when Docker had to be started before looking.
+    public static volatile bool AfterJobs;
 
     public static Dict View()
     {
         lock (gate) return new Dict { { "busy", busy }, { "checked", when }, { "unsure", unsure.ToArray() }, { "items", found.ToDictionary(x => x.Key, x => (object)x.Value.Text) } };
     }
-    public static void Start()
+    public static void Start() { Start(false); }
+    // "wake" starts Docker when it turns out to be down, because its apps cannot be checked without it.
+    public static void Start(bool wake)
     {
         lock (gate) { if (busy) return; busy = true; finished.Clear(); }
         Scan.Start();
         new Thread(() =>
         {
             var f = new Dictionary<string, Item>(); var no = new List<string>();
-            try { while (Scan.Busy) Thread.Sleep(200); Look(f, no); }
+            try
+            {
+                while (Scan.Busy) Thread.Sleep(200);
+                if (wake && Scan.Has("docker") && !Jobs.Running) { lock (gate) busy = false; AfterJobs = true; Jobs.Add(new[] { Installer.Control("engine:docker", "start") }); return; }
+                Look(f, no);
+            }
             catch (Exception ex) { Store.Log("Updates: " + ex.Message); no.Add("some programs"); }
             lock (gate)
             {
@@ -697,6 +1188,7 @@ static class Updates
         Action<string> cannot = name => { lock (l) no.Add(name); };
         Action<string, Action> go = (name, act) => { var t = new Thread(() => { try { act(); } catch (Exception ex) { Store.Log("Updates, " + name + ": " + ex.Message); cannot(name); } }) { IsBackground = true }; t.Start(); work.Add(t); };
 
+        if (!Catalog.B(pc, "whole")) cannot("everything in Ubuntu");
         string ub = Catalog.S(pc, "ollamaVer"), win = Catalog.S(pc, "ollamaWinVer");
         if (ub != "" || win != "") go("Ollama", () =>
         {
@@ -791,7 +1283,7 @@ static class Updates
                         foreach (var x in img)
                         {
                             if (!x[3].Contains("sha256:")) throw new Exception("no digest");
-                            string want = a.ContainsKey("images") ? (string)((ArrayList)a["images"])[0] : x[2], there = Digest(want);
+                            string there = Newest(a.ContainsKey("images") ? ((ArrayList)a["images"]).Cast<string>().ToList() : new List<string> { x[2] });
                             if (!x[3].Contains(there)) news.Add(there);
                         }
                         if (news.Count > 0) add("app:" + id, "A newer version is available.", string.Join(" ", news.Distinct().OrderBy(z => z)));
@@ -852,7 +1344,7 @@ blobs() {
                 if (top.TryGetValue("manifests", out v) && v is ArrayList)
                 {
                     // The same model in several formats. Having any one of them complete and current is enough.
-                    foreach (Dict m in (ArrayList)v) { var one = Files(m); sets.Add(one.Count > 0 ? one : Files(Store.Json().Deserialize<Dict>(Get(url + Catalog.S(m, "digest"), accept)))); }
+                    foreach (Dict m in (ArrayList)v) { var one = Files(m); sets.Add(one.Count > 0 ? one : Files(Store.Json().Deserialize<Dict>(Get(url.Substring(0, url.Length - 10) + "blobs/" + Catalog.S(m, "digest"), null)))); }
                 }
                 else sets.Add(Files(top));
                 sets = sets.Where(x => x.Count > 0).ToList(); if (sets.Count == 0) throw new Exception("empty file list");
@@ -902,6 +1394,20 @@ blobs() {
     {
         using (var a = Ask(url, accept).GetResponse()) using (var s = new StreamReader(a.GetResponseStream(), Encoding.UTF8)) return s.ReadToEnd();
     }
+    // Some image stores turn visitors away when too many ask at once (error 429). The same image is then looked up elsewhere.
+    static string Newest(List<string> names)
+    {
+        Exception first = null;
+        foreach (var n in names.Take(1).Concat(names.Skip(1).Where(x => x.Substring(x.LastIndexOf(':')) == names[0].Substring(names[0].LastIndexOf(':')))))
+            try { return Digest(n); } catch (Exception ex) { first = first ?? ex; }
+        var m = Regex.Match(names[0], @"^(?:docker\.io/|docker\.n8n\.io/)?([a-z0-9_.-]+/[a-z0-9_.-]+):([A-Za-z0-9_.-]+)$");
+        if (m.Success && !m.Groups[1].Value.Split(new[] { '/' })[0].Contains("."))
+        {
+            string d = Catalog.S(Store.Json().Deserialize<Dict>(Get("https://hub.docker.com/v2/repositories/" + m.Groups[1].Value + "/tags/" + m.Groups[2].Value, null)), "digest");
+            if (d.StartsWith("sha256:")) return d;
+        }
+        throw first;
+    }
     // Asks an image store which build a name points to now. Reads a header only, so nothing is downloaded.
     static string Digest(string image)
     {
@@ -931,13 +1437,17 @@ blobs() {
 class JobStep
 {
     public string Id, Title, State = "waiting", Note = "", Key = "", Action = "";
+    public string Wants = "";       // "ollama": failed only because Ollama is too old
+    public bool KeepParts;          // the connection failed, so trying again can carry on
+    public HashSet<string> Parts = new HashSet<string>();
+    public bool Again;              // already tried again after an update
     public double Progress = -1;
     public List<string> Log = new List<string>();
     public Func<JobStep, bool> Work;
     public JobStep Needs;
     public Dict View()
     {
-        lock (Log) return new Dict { { "id", Id }, { "title", Title }, { "state", State }, { "note", Note }, { "key", Key }, { "action", Action }, { "progress", Progress }, { "lines", Log.Count } };
+        lock (Log) return new Dict { { "id", Id }, { "title", Title }, { "state", State }, { "note", Note }, { "key", Key }, { "action", Action }, { "wants", State == "failed" ? Wants : "" }, { "progress", Progress }, { "lines", Log.Count } };
     }
     public void Say(string s)
     {
@@ -961,6 +1471,17 @@ static class Jobs
             if (worker == null) { Steps.Clear(); cancel = false; }
             foreach (var s in steps) { s.Id = "j" + (++seq); Steps.Add(s); }
             if (worker == null) { worker = new Thread(Loop) { IsBackground = true }; worker.Start(); }
+        }
+    }
+    // Puts steps right behind the one that is running, and takes these failed ones off the list.
+    public static void Next(List<JobStep> steps, List<JobStep> instead)
+    {
+        lock (gate)
+        {
+            foreach (var s in instead) Steps.Remove(s);
+            if (worker == null) { cancel = false; foreach (var s in steps) { s.Id = "j" + (++seq); Steps.Add(s); } worker = new Thread(Loop) { IsBackground = true }; worker.Start(); return; }
+            int at = Steps.FindIndex(x => x.State == "running") + 1; if (at == 0) at = Steps.Count;
+            foreach (var s in steps) { s.Id = "j" + (++seq); Steps.Insert(at++, s); }
         }
     }
     public static JobStep Pending(string key)
@@ -990,12 +1511,12 @@ static class Jobs
             try { ok = s.Work(s); }
             catch (Exception ex) { s.Say("ERROR: " + ex.Message); }
             lock (gate) { s.State = ok ? "done" : cancel ? "cancelled" : "failed"; s.Progress = -1; current = null; }
-            if (ok) Updates.Done(s.Key, s.Action);
+            if (ok) { Updates.Done(s.Key, s.Action); bool more; lock (gate) more = Steps.Any(x => x.State == "waiting"); if (more) Scan.Start(); }
         }
-        Scan.Start();
+        if (Updates.AfterJobs) { Updates.AfterJobs = false; Updates.Start(); } else Scan.Start();
     }
     public static void Track(Process p) { lock (gate) { current = p; if (cancel) Sh.Kill(p); } }
-    public const string PidFile = "/tmp/ai-installer.pid";
+    public const string PidFile = "/dev/shm/ai-installer.pid";
     public static void Cancel()
     {
         lock (gate) cancel = true;
@@ -1029,7 +1550,14 @@ static class Installer
         return sb + Store.Resource("lib.sh") + "\n" + Store.Resource(name);
     }
     static string DomainSet { get { return Private.Get("domain") == null ? "" : "1"; } }
-    static bool Bash(JobStep s, string script) { return Jobs.Wsl(s, script, s.Say) == 0; }
+    static bool Bash(JobStep s, string script) { return Writable(s) && Jobs.Wsl(s, script, s.Say) == 0; }
+    static bool Writable(JobStep s)
+    {
+        string o = Sh.WslCapture(Models("is_readonly && disk_facts"), 60000);
+        if (!o.Contains("@readonly")) return true;
+        if (o.Contains("@readonly|full")) { s.Say("ERROR: Ubuntu's disk is completely full, so nothing can be downloaded or changed. Open System and add space."); return false; }
+        s.Say("ERROR: Ubuntu's disk has errors and is read-only, so nothing can be downloaded or changed. Open System and press Repair."); return false;
+    }
 
     static JobStep Once(List<JobStep> list, string key, string title, JobStep needs, Func<JobStep, bool> work)
     {
@@ -1137,10 +1665,11 @@ static class Installer
         return u == "G" ? v * 1024 : u == "K" ? v / 1024 : v;
     }
 
-    static bool UseWindowsOllama()
+    static bool UseWindowsOllama() { return UseWindowsOllama(Scan.State); }
+    public static bool UseWindowsOllama(Dict pc)
     {
-        object w, o, b; if (Scan.State.TryGetValue("brand", out b) && "other".Equals(b)) return true;
-        return Scan.State.TryGetValue("ollamaWin", out w) && true.Equals(w) && !(Scan.State.TryGetValue("ollama", out o) && true.Equals(o));
+        object w, o, b; if (pc.TryGetValue("brand", out b) && "other".Equals(b)) return true;
+        return pc.TryGetValue("ollamaWin", out w) && true.Equals(w) && !(pc.TryGetValue("ollama", out o) && true.Equals(o));
     }
 
     // How long a download may stand still before it is started again.
@@ -1148,14 +1677,61 @@ static class Installer
     // Ollama clears half-finished downloads when it starts. This tells it not to, until Ubuntu next restarts.
     const string KeepPartial = "d=/run/systemd/system/ollama.service.d; mkdir -p $d; printf '[Service]\\nEnvironment=\"OLLAMA_NOPRUNE=1\"\\n' > $d/keep-partial.conf; systemctl daemon-reload; ";
     const long LowDisk = 3L * 1024 * 1024 * 1024;
+    static readonly Regex OldOllama = new Regex(@"newer version of Ollama|requires Ollama|requires a newer|requires.{0,40}Ollama.{0,20}v?\d|:\s*412:", RegexOptions.IgnoreCase | RegexOptions.Singleline);
+    // After you agreed: update Ollama first, then fetch the models that were waiting for it.
+    public static int UpdateThenPull()
+    {
+        List<JobStep> old; lock (Jobs.Steps) old = Jobs.Steps.ToArray().Where(x => x.State == "failed" && x.Wants == "ollama").ToList();
+        if (old.Count == 0) return 0;
+        string engine = UseWindowsOllama() ? "engine:ollama-win" : "engine:ollama";
+        var up = Jobs.Pending(engine) ?? Control(engine, "update"); var l = new List<JobStep>(); if (Jobs.Pending(engine) == null) l.Add(up);
+        foreach (var x in old.GroupBy(y => y.Key).Select(y => y.First()))
+        {
+            string id = x.Key.Substring(6); bool update = x.Action == "update";
+            l.Add(new JobStep { Key = x.Key, Title = x.Title, Action = x.Action, Again = true, Needs = up, Work = s => update ? UpdateModel(s, id) : Pull(s, id) });
+        }
+        Jobs.Next(l, old); return old.Count;
+    }
     static bool Pull(JobStep s, string model)
+    {
+        s.KeepParts = false; s.Parts.Clear();
+        bool ok = PullModel(s, model);
+        if (!ok && s.Parts.Count > 0)
+        {
+            if (s.KeepParts && !Jobs.Cancelled) s.Say(s.Note + " What is already downloaded is kept for a day, so trying again carries on from there.");
+            else DropParts(s);
+        }
+        return ok;
+    }
+    // A download that was stopped, or that can never work, must not keep taking up space.
+    static void DropParts(JobStep s)
+    {
+        string why = s.Note; Thread.Sleep(3000); // Ollama needs a moment to let go of the files.
+        try
+        {
+            if (UseWindowsOllama())
+            {
+                string dir = Path.Combine(Scan.WindowsDir, "blobs");
+                foreach (var x in s.Parts) foreach (var f in Directory.GetFiles(dir, "sha256-" + x + "-partial*")) File.Delete(f);
+                s.Say((Jobs.Cancelled ? "Stopped." : why) + " The unfinished download was removed."); return;
+            }
+            // Not a tracked step, because after Stop those are ended at once.
+            var m = Regex.Match(Sh.WslCapture(Models("drop " + string.Join(" ", s.Parts)), 120000), @"^@dropped\|(\S+)", RegexOptions.Multiline);
+            if (m.Success) s.Say((Jobs.Cancelled ? "Stopped." : why) + " The unfinished download was removed, which frees " + m.Groups[1].Value + " GB.");
+        }
+        catch (Exception ex) { Store.Log("Unfinished download: " + ex.Message); }
+    }
+    static bool PullModel(JobStep s, string model)
     {
         double best = 0; int tries = 0;
         while (true)
         {
             string err; bool stalled; double have;
             if (DiskFree() < LowDisk) { s.Say("ERROR: The drive is almost full. Free some space, then try again."); return false; }
-            if (PullOnce(s, model, out err, out stalled, out have))
+            if (!UseWindowsOllama() && !Writable(s)) return false;
+            long ub = UbuntuFree(), room = Math.Min(ub, DiskFree());
+            if (ub < LowDisk) { s.Say("ERROR: Ubuntu's disk is full. Add space on the System page, or remove models you do not use in My AI, then try again."); return false; }
+            if (PullOnce(s, model, room, out err, out stalled, out have))
             {
                 s.Say("Downloaded.");
                 // Ubuntu keeps finished downloads in memory as a cache. Hand that memory back.
@@ -1164,21 +1740,46 @@ static class Installer
             }
             if (Jobs.Cancelled) return false;
             if (DiskFree() < LowDisk) continue;
-            if (err != null && Regex.IsMatch(err, "does not exist|not found|no space|newer version|MLX|unauthorized|denied|invalid", RegexOptions.IgnoreCase))
+            if (err != null && OldOllama.IsMatch(err))
             {
-                s.Say("ERROR: " + (err.Contains("newer version of Ollama") ? "This model needs a newer Ollama. In My AI, press Check for updates, update Ollama, then add the model again."
-                    : !err.Contains("MLX") ? err
+                if (s.Again) s.Say("ERROR: Even the newest Ollama cannot run this model yet. Try again when the next version of Ollama is out.");
+                else { s.Wants = "ollama"; s.Say("ERROR: This model needs a newer Ollama. Agree to the update when asked, or update Ollama in My AI, then try again."); }
+                return false;
+            }
+            if (err != null && Regex.IsMatch(err, "does not fit|does not exist|not found|no space|read-only file system|newer version|MLX|unauthorized|denied|invalid", RegexOptions.IgnoreCase))
+            {
+                s.Say("ERROR: " + (!err.Contains("MLX") ? err
                     : UseWindowsOllama() ? "This model only comes in MLX format, which this Ollama cannot run. Choose another model or size."
                     : "This model needs MLX support, which works on NVIDIA cards only and could not be added. The log of the Ollama step says why. Add the model again to retry.")); return false;
             }
             if (have > best + 1e6) tries = 0;
             best = Math.Max(best, have); tries++;
-            if (tries > 5) { s.Say("ERROR: " + (err ?? "The download kept stopping. Try again later and it will pick up where it left off.")); return false; }
+            if (tries > 5) { s.KeepParts = true; s.Say("ERROR: " + (err ?? "The download kept stopping.")); return false; }
             s.Say((stalled ? "The download stopped moving." : "The download was interrupted" + (err == null ? "." : ": " + err)) + " Carrying on from where it was.");
-            if (tries >= 2 && !UseWindowsOllama()) { s.Say("Restarting Ollama first."); Sh.WslCapture(KeepPartial + "systemctl restart ollama", 60000); }
+            if (tries >= 2 && !UseWindowsOllama()) { s.Say("Restarting Ollama first."); Sh.WslCapture(KeepPartial + "systemctl restart ollama\n" + Models("up"), 90000); }
             for (int i = 0; i < tries * 5 && !Jobs.Cancelled; i++) Thread.Sleep(1000);
             if (Jobs.Cancelled) return false;
         }
+    }
+    static string Models(string then) { return Store.Resource("models.sh") + "\n" + then + "\n"; }
+    // Chatting with, updating or removing a model needs a running Ollama. After a restart it may not be.
+    static bool OllamaUp(Action<string> say)
+    {
+        if (UseWindowsOllama()) return true;
+        bool ok = Sh.Wsl(Models("up"), say, null, 90000) == 0; if (ok) Sh.KeepAlive(); return ok;
+    }
+    // Ollama does not always delete the files of the version it just replaced. Ollama for Windows does so when it starts.
+    static bool UpdateModel(JobStep s, string id)
+    {
+        if (!OllamaUp(s.Say) || !Pull(s, id)) return false;
+        if (!UseWindowsOllama()) Bash(s, Models("clean old"));
+        return true;
+    }
+    // Ubuntu's own disk has a size limit and can be full while the Windows drive is not.
+    static long UbuntuFree()
+    {
+        if (UseWindowsOllama()) return long.MaxValue;
+        var m = Regex.Match(Sh.WslCapture(Models("space"), 30000), @"^(\d+)\|", RegexOptions.Multiline); return m.Success ? long.Parse(m.Groups[1].Value) : long.MaxValue;
     }
     // Free space on the Windows drive that holds the models. Ubuntu keeps its files in one big file on that drive.
     static long DiskFree()
@@ -1196,11 +1797,11 @@ static class Installer
         }
         catch { return long.MaxValue; }
     }
-    static bool PullOnce(JobStep s, string model, out string error, out bool stopped, out double got)
+    static bool PullOnce(JobStep s, string model, long room, out string error, out bool stopped, out double got)
     {
         string body = Store.Json().Serialize(new Dict { { "model", model }, { "stream", true } });
         string err = null; bool ok = false, stalled = false, loading = false; string last = ""; var parts = new Dictionary<string, double[]>();
-        double best = 0; DateTime moved = DateTime.UtcNow;
+        double best = 0; DateTime moved = DateTime.UtcNow; string big = null; var first = new Dictionary<string, double>();
         Action<string> line = t =>
         {
             Dict j; try { j = Store.Json().Deserialize<Dict>(t); } catch { s.Say(t); return; }
@@ -1214,6 +1815,15 @@ static class Installer
                 parts[Catalog.S(j, "digest")] = new[] { have, total };
                 double h = parts.Values.Sum(x => x[0]), a = parts.Values.Sum(x => x[1]);
                 if (h > best) { best = h; moved = DateTime.UtcNow; }
+                // Ollama says how big the model really is. Stop right away if it cannot fit, before it fills the disk.
+                s.Parts.Add(Catalog.S(j, "digest").Replace("sha256:", ""));
+                if (!first.ContainsKey(Catalog.S(j, "digest"))) first[Catalog.S(j, "digest")] = have;
+                double need = a - first.Values.Sum();
+                if (big == null && need > room - LowDisk)
+                {
+                    big = "This model does not fit. It still needs " + (need / 1e9).ToString("0.0") + " GB, and " + (UseWindowsOllama() ? "the Windows drive" : "Ubuntu's disk") + " has " + (room / 1e9).ToString("0.0") + " GB free, of which 3 GB must stay empty. " + (UseWindowsOllama() ? "Free some space, then try again." : "Add space on the System page, then try again.");
+                    new Thread(Jobs.Interrupt) { IsBackground = true }.Start();
+                }
                 loading = h < a;
                 s.Progress = a > 0 ? h / a : -1;
                 s.Note = (h / 1e9).ToString("0.0") + " of " + (a / 1e9).ToString("0.0") + " GB";
@@ -1221,7 +1831,7 @@ static class Installer
             else if (st != last) { last = st; moved = DateTime.UtcNow; loading = false; s.Say(st); }
         };
         // Checking a finished file can be silent for minutes, so only a download has the short limit.
-        using (new Timer(_ =>
+        using (new System.Threading.Timer(_ =>
         {
             if (stalled) return;
             if ((DateTime.UtcNow - moved).TotalSeconds > (loading ? StallSeconds : StallSeconds * 10) || DiskFree() < LowDisk) { stalled = true; Jobs.Interrupt(); }
@@ -1234,7 +1844,7 @@ static class Installer
             }
             else Jobs.Wsl(s, "curl -sSN http://127.0.0.1:11434/api/pull -d '" + body + "'", line);
         }
-        error = err; stopped = stalled; got = best; return ok;
+        error = big != null && !ok ? big : err; stopped = stalled; got = best; return ok;
     }
 
     static readonly Regex Pkg = new Regex(@"^[A-Za-z0-9@][A-Za-z0-9@._/+-]{1,120}$");
@@ -1291,6 +1901,11 @@ static class Installer
     public static JobStep Control(string item, string action)
     {
         int i = item.IndexOf(':'); string type = item.Substring(0, i), id = item.Substring(i + 1);
+        if (item == "models:leftovers" && action == "clean") return new JobStep { Key = item, Action = action, Title = "Clean up model files", Work = s => Bash(s, Models("clean all")) };
+        if (item == "models:leftovers" && action == "tidy") return new JobStep { Key = item, Action = "clean", Title = "Tidy up model files", Work = s => Bash(s, Models("clean stale")) };
+        if (item == "system:gpu" && action == "restart") return new JobStep { Key = item, Action = "setup", Title = "Restart graphics cards", Work = Gpus.Restart };
+        if (item == "system:wsl" && action == "update") return new JobStep { Key = item, Action = "setup", Title = "Update WSL", Work = Disk.UpdateWsl };
+if (item == "engine:docker" && action == "start") return new JobStep { Key = item, Action = action, Title = "Start Docker", Work = s => { bool ok = Bash(s, Store.Resource("lib.sh") + "\nstart_docker\nsay 'Docker is running.'\n"); if (ok) Sh.KeepAlive(); return ok; } };
         string[] verbs = { "start", "stop", "restart", "update", "remove", "wipe", "apply" };
         if (!verbs.Contains(action)) throw new Exception("Unknown action.");
         if (action == "apply")
@@ -1303,9 +1918,9 @@ static class Installer
         if (type == "model")
         {
             if (!ModelName.IsMatch(id) || (action != "remove" && action != "update")) throw new Exception("Unknown action.");
-            if (action == "update") return new JobStep { Key = item, Action = action, Title = "Update " + id, Work = s => Pull(s, id) };
+            if (action == "update") return new JobStep { Key = item, Action = action, Title = "Update " + id, Work = s => UpdateModel(s, id) };
             bool win = UseWindowsOllama();
-            return new JobStep { Key = item, Action = action, Title = "Remove " + id, Work = s => win ? Sh.Cmd("ollama rm " + id, s.Say, Jobs.Track, 60000) == 0 : Bash(s, "ollama rm '" + id + "'") };
+            return new JobStep { Key = item, Action = action, Title = "Remove " + id, Work = s => !OllamaUp(s.Say) ? false : win ? Sh.Cmd("ollama rm " + id, s.Say, Jobs.Track, 60000) == 0 : Bash(s, "ollama rm '" + id + "'") };
         }
         var a = Catalog.App(id); if (a == null) throw new Exception("Unknown app.");
         string kind = (string)a["kind"], pkg = Catalog.S(a, "pkg"), name = (string)a["name"];
@@ -1383,9 +1998,240 @@ static class Installer
     public static void Terminal(string item)
     {
         int i = item.IndexOf(':'); string id = item.Substring(i + 1), run;
-        if (item.StartsWith("model:")) { if (!ModelName.IsMatch(id)) return; run = UseWindowsOllama() ? "ollama run " + id : "wsl.exe -d " + Sh.Distro + " -u root --exec ollama run " + id; }
+        if (item.StartsWith("model:")) { if (!ModelName.IsMatch(id)) return; if (!OllamaUp(x => Store.Log("Chat: " + x))) throw new Exception("Ollama did not start in Ubuntu. Restart the computer, then try again."); run = UseWindowsOllama() ? "ollama run " + id : "wsl.exe -d " + Sh.Distro + " -u root --exec ollama run " + id; }
         else { var a = Catalog.App(id); if (a == null || Catalog.S(a, "cmd") == "") return; run = Catalog.S(a, "cmd"); }
         Process.Start(new ProcessStartInfo("cmd.exe", "/k " + run) { UseShellExecute = true, WorkingDirectory = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile) });
+    }
+}
+
+// ------------------------------------------------------------------ sleep and power settings of Windows
+
+// Reads and changes only these: sleep and hibernate after a while, and the power plan. Nothing is changed without a click.
+static class Power
+{
+    static readonly Regex Plan = new Regex(@"([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})\s*\((.+)\)\s*(\*)?", RegexOptions.IgnoreCase);
+
+    static string Ask(string args)
+    {
+        var sb = new StringBuilder(); try { Sh.Run("powercfg.exe", args, x => sb.AppendLine(x), null, 15000); } catch { } return sb.ToString();
+    }
+    // Seconds when plugged in, and on battery. The last two numbers in the answer, in every language. 0 means never.
+    static double[] Idle(string what)
+    {
+        var m = Regex.Matches(Ask("/q SCHEME_CURRENT SUB_SLEEP " + what), "0x([0-9a-f]{8})", RegexOptions.IgnoreCase);
+        return m.Count < 2 ? null : new[] { (double)Convert.ToUInt32(m[m.Count - 2].Groups[1].Value, 16), Convert.ToUInt32(m[m.Count - 1].Groups[1].Value, 16) };
+    }
+    static bool Battery()
+    {
+        try { var s = SystemInformation.PowerStatus.BatteryChargeStatus; return s != BatteryChargeStatus.NoSystemBattery && s != BatteryChargeStatus.Unknown; } catch { return false; }
+    }
+    public static Dict Read()
+    {
+        var sleep = Idle("STANDBYIDLE"); var hib = Idle("HIBERNATEIDLE");
+        var plans = Plan.Matches(Ask("/list")).Cast<Match>().Select(m => new Dict { { "id", m.Groups[1].Value.ToLower() }, { "name", m.Groups[2].Value.Trim() }, { "on", m.Groups[3].Success } }).ToList();
+        Func<int, object> after = i => sleep == null ? null : (object)(sleep[i] > 0 && hib != null && hib[i] > 0 ? Math.Min(sleep[i], hib[i]) : sleep[i] > 0 ? sleep[i] : hib != null ? hib[i] : 0);
+        return new Dict { { "sleep", after(0) }, { "sleepBattery", after(1) }, { "battery", Battery() }, { "plans", plans } };
+    }
+    static void Do(string args)
+    {
+        int c = Sh.Run("powercfg.exe", args, null, null, 15000);
+        if (c != 0) { Store.Log("powercfg " + args + " gave code " + c); throw new Exception("Windows did not accept this setting. Your employer or another program may manage it."); }
+    }
+    static void Minutes(string what, double seconds) { Do("/change " + what + " " + Math.Ceiling(seconds / 60).ToString("0", System.Globalization.CultureInfo.InvariantCulture)); }
+
+    // Remembers how long the PC waited before, so that switching this off puts it back.
+    public static void Never(bool on, bool battery)
+    {
+        string side = battery ? "dc" : "ac"; int i = battery ? 1 : 0; object v; string key = "sleepBefore-" + side;
+        if (on)
+        {
+            var sleep = Idle("STANDBYIDLE"); var hib = Idle("HIBERNATEIDLE");
+            if (sleep != null && sleep[i] > 0 || hib != null && hib[i] > 0) Store.Set(key, (sleep == null ? 0 : sleep[i]).ToString("0") + "," + (hib == null ? 0 : hib[i]).ToString("0"));
+            Minutes("standby-timeout-" + side, 0); if (hib != null) Minutes("hibernate-timeout-" + side, 0);
+        }
+        else
+        {
+            var was = Store.Load().TryGetValue(key, out v) && v != null ? v.ToString().Split(new[] { ',' }) : new[] { "1800", "0" };
+            double a = double.Parse(was[0]), b = double.Parse(was[1]);
+            Minutes("standby-timeout-" + side, a); if (b > 0) Minutes("hibernate-timeout-" + side, b);
+            Store.Set(key, null);
+        }
+        Store.Log("Sleep " + (battery ? "on battery" : "when plugged in") + ": " + (on ? "never" : "as before"));
+    }
+    public static void Use(string id)
+    {
+        if (!Regex.IsMatch(id, "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$") || !Ask("/list").ToLower().Contains(id)) throw new Exception("This power plan is not on this PC.");
+        // Every plan has its own sleep times. If the PC was told never to sleep, the new plan must do the same.
+        var sleep = Idle("STANDBYIDLE"); var hib = Idle("HIBERNATEIDLE");
+        Do("/setactive " + id);
+        for (int i = 0; i < 2; i++) if (sleep != null && sleep[i] == 0 && (hib == null || hib[i] == 0))
+        {
+            string side = i == 0 ? "ac" : "dc"; Minutes("standby-timeout-" + side, 0); if (hib != null) Minutes("hibernate-timeout-" + side, 0);
+        }
+        Store.Log("Power plan: " + id);
+    }
+}
+
+// ------------------------------------------------------------------ icon next to the clock
+
+// Optional. Keeps the program running after its window is closed. It reads nothing until you point at the icon.
+static class Tray
+{
+    static readonly object gate = new object();
+    static Form host; static NotifyIcon shown; static volatile bool on;
+    public static bool On { get { return on; } }
+    public static bool Wanted { get { return Catalog.B(Store.Load(), "tray"); } }
+
+    // One thread owns the icon for as long as the program runs. Turning the option off only hides it.
+    public static void Start(string url, Action quit)
+    {
+        lock (gate)
+        {
+            if (on) return;
+            if (host != null) { Switch(true); return; }
+            var ready = new ManualResetEvent(false);
+            var t = new Thread(() =>
+            {
+                try { Show(url, quit, ready); } catch (ThreadAbortException) { } catch (Exception ex) { Store.Log("Tray: " + ex.Message); }
+                on = false; host = null; ready.Set();
+            }) { IsBackground = true };
+            t.SetApartmentState(ApartmentState.STA); t.Start(); ready.WaitOne(10000);
+        }
+    }
+    public static void Stop() { lock (gate) if (on) Switch(false); }
+    static void Switch(bool to)
+    {
+        var done = new ManualResetEvent(false);
+        try { host.BeginInvoke(new Action(() => { if (!to) host.Hide(); shown.Visible = to; done.Set(); })); done.WaitOne(4000); } catch (Exception ex) { Store.Log("Tray: " + ex.Message); }
+        on = to;
+    }
+    static void Show(string url, Action quit, ManualResetEvent ready)
+    {
+        using (var glance = new Glance())
+        using (var icon = new NotifyIcon())
+        using (var menu = new ContextMenuStrip())
+        {
+            IntPtr h = glance.Handle; // The handle has to exist before another thread can reach it.
+            try { icon.Icon = Icon.ExtractAssociatedIcon(Process.GetCurrentProcess().MainModule.FileName); } catch { icon.Icon = SystemIcons.Application; }
+            menu.Items.Add("Open AI Installer", null, (o, e) => Window.Show(url));
+            menu.Items.Add("Quit", null, (o, e) =>
+            {
+                if (Jobs.Running) MessageBox.Show("Something is still installing or changing. Wait until it is finished, then quit.", "AI Installer", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                else quit();
+            });
+            menu.Opening += (o, e) => glance.Hide();
+            icon.ContextMenuStrip = menu;
+            icon.MouseClick += (o, e) => { if (e.Button == MouseButtons.Left) { glance.Hide(); Window.Show(url); } };
+            icon.MouseMove += (o, e) => { if (!menu.Visible) glance.Near(Cursor.Position); };
+            icon.Visible = true; shown = icon; host = glance; on = true; ready.Set();
+            try { Application.Run(); } finally { icon.Visible = false; }
+        }
+    }
+}
+
+// Brings the window to the front if it is still open, and opens a new one if not.
+static class Window
+{
+    delegate bool Each(IntPtr h, IntPtr p);
+    [DllImport("user32.dll")] static extern bool EnumWindows(Each f, IntPtr p);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowTextW(IntPtr h, StringBuilder s, int n);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetClassNameW(IntPtr h, StringBuilder s, int n);
+    [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
+    [DllImport("user32.dll")] static extern bool IsIconic(IntPtr h);
+    [DllImport("user32.dll")] static extern bool ShowWindow(IntPtr h, int c);
+    [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr h);
+    public static void Show(string url)
+    {
+        IntPtr found = IntPtr.Zero;
+        try
+        {
+            EnumWindows((h, p) =>
+            {
+                var t = new StringBuilder(64); var c = new StringBuilder(64); GetWindowTextW(h, t, 64); GetClassNameW(h, c, 64);
+                if (t.ToString() != "AI Installer" || !c.ToString().StartsWith("Chrome_WidgetWin") || !IsWindowVisible(h)) return true;
+                found = h; return false;
+            }, IntPtr.Zero);
+        }
+        catch { }
+        if (found == IntPtr.Zero) { Ui.Open(url); return; }
+        if (IsIconic(found)) ShowWindow(found, 9); SetForegroundWindow(found);
+    }
+}
+
+// The small readout above the icon. Never takes the keyboard away from what you are doing.
+class Glance : Form
+{
+    class Row { public string Name, Value; public double Part = -1; }
+    List<Row> rows = new List<Row>(); string foot = ""; Point spot; readonly System.Windows.Forms.Timer timer = new System.Windows.Forms.Timer { Interval = 250 };
+    static readonly Color Back = Color.FromArgb(42, 30, 69), Ink = Color.White, Mute = Color.FromArgb(190, 180, 215), Track = Color.FromArgb(78, 64, 112), Fill = Color.FromArgb(98, 209, 195), Hot = Color.FromArgb(255, 152, 165);
+    readonly Font text = new Font("Segoe UI", 9f), small = new Font("Segoe UI", 8f), title = new Font("Segoe UI", 9.5f, FontStyle.Bold);
+    const int Wide = 310, Pad = 14;
+
+    public Glance()
+    {
+        FormBorderStyle = FormBorderStyle.None; ShowInTaskbar = false; StartPosition = FormStartPosition.Manual; BackColor = Back; Text = "AI Installer readout";
+        SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint | ControlStyles.OptimizedDoubleBuffer, true);
+        timer.Tick += (o, e) =>
+        {
+            // The icon reports no "mouse has left", so leaving is noticed by the distance.
+            var c = Cursor.Position; if (Math.Abs(c.X - spot.X) > 20 || Math.Abs(c.Y - spot.Y) > 20) { Hide(); return; }
+            Fresh();
+        };
+    }
+    protected override bool ShowWithoutActivation { get { return true; } }
+    protected override CreateParams CreateParams { get { var p = base.CreateParams; p.ExStyle |= 0x08000000 | 0x80 | 0x8; return p; } } // no focus, no taskbar button, on top
+    protected override void OnVisibleChanged(EventArgs e) { base.OnVisibleChanged(e); if (!Visible) timer.Stop(); }
+    protected override void Dispose(bool d) { if (d) { timer.Dispose(); text.Dispose(); small.Dispose(); title.Dispose(); } base.Dispose(d); }
+
+    public void Near(Point p)
+    {
+        spot = p; if (Visible) return;
+        Fresh(); Show(); timer.Start();
+    }
+    void Fresh()
+    {
+        bool reading; var d = Usage.Glance(out reading);
+        rows = Rows(d); foot = d == null ? "Reading..." : "Read at " + Catalog.S(d, "at");
+        Size = new Size(Wide, Pad * 2 + 46 + rows.Sum(r => r.Part >= 0 ? 34 : 22));
+        var a = Screen.FromPoint(spot).WorkingArea;
+        Location = new Point(Math.Max(a.Left + 8, Math.Min(spot.X - Wide / 2, a.Right - Wide - 8)), spot.Y > a.Top + a.Height / 2 ? Math.Min(spot.Y - 18, a.Bottom) - Height - 8 : Math.Max(spot.Y + 18, a.Top) + 8);
+        Invalidate();
+    }
+    static string Gb(double b) { b /= 1073741824.0; return b.ToString(b < 10 ? "0.0" : "0", System.Globalization.CultureInfo.InvariantCulture); }
+    static double N(Dict d, string k) { object v; return d != null && d.TryGetValue(k, out v) && v != null ? Convert.ToDouble(v) : -1; }
+    static List<Row> Rows(Dict d)
+    {
+        var r = new List<Row>(); if (d == null) return r; object v;
+        if (N(d, "cpuUse") >= 0) r.Add(new Row { Name = "Processor", Value = N(d, "cpuUse") + "%", Part = N(d, "cpuUse") / 100 });
+        if (N(d, "ram") > 0) r.Add(new Row { Name = "Memory", Value = Gb(N(d, "ramUse")) + " of " + Gb(N(d, "ram")) + " GB", Part = N(d, "ramUse") / N(d, "ram") });
+        if (d.TryGetValue("gpus", out v)) foreach (var g in ((List<Dict>)v).Take(8))
+            r.Add(new Row { Name = Regex.Replace(Catalog.S(g, "name"), "^NVIDIA |GeForce ", ""), Value = (N(g, "use") < 0 ? "" : N(g, "use") + "%, ") + Gb(N(g, "mem")) + " of " + Gb(N(g, "memAll")) + " GB", Part = N(g, "memAll") > 0 ? N(g, "mem") / N(g, "memAll") : 0 });
+        if (d.TryGetValue("ubuntu", out v)) { var u = (Dict)v; if (N(u, "total") > 0) r.Add(new Row { Name = "Ubuntu's disk", Value = (N(u, "free") / 1e9).ToString("0", System.Globalization.CultureInfo.InvariantCulture) + " GB free", Part = 1 - N(u, "free") / N(u, "total") }); }
+        if (d.TryGetValue("loaded", out v))
+        {
+            var m = (List<Dict>)v; if (m.Count == 0) r.Add(new Row { Name = "Models loaded", Value = "none" });
+            foreach (var x in m.Take(3)) r.Add(new Row { Name = Catalog.S(x, "name"), Value = "loaded, " + Gb(N(x, "size")) + " GB" });
+        }
+        return r;
+    }
+    protected override void OnPaint(PaintEventArgs e)
+    {
+        var g = e.Graphics; int y = Pad, w = Wide - Pad * 2; g.Clear(Back);
+        TextRenderer.DrawText(g, "AI Installer", title, new Point(Pad - 3, y), Ink); y += 26;
+        foreach (var r in rows)
+        {
+            int vw = TextRenderer.MeasureText(r.Value, text).Width;
+            TextRenderer.DrawText(g, r.Name, text, new Rectangle(Pad - 3, y, w - vw, 18), Ink, TextFormatFlags.Left | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
+            TextRenderer.DrawText(g, r.Value, text, new Rectangle(Pad + w - vw + 3, y, vw, 18), Mute, TextFormatFlags.Right | TextFormatFlags.NoPrefix);
+            if (r.Part >= 0)
+            {
+                using (var b = new SolidBrush(Track)) g.FillRectangle(b, Pad, y + 21, w, 5);
+                using (var b = new SolidBrush(r.Part > .95 ? Hot : Fill)) g.FillRectangle(b, Pad, y + 21, (int)(w * Math.Min(1, r.Part)), 5);
+                y += 34;
+            }
+            else y += 22;
+        }
+        TextRenderer.DrawText(g, foot, small, new Point(Pad - 3, y + 2), Mute);
     }
 }
 
@@ -1448,6 +2294,7 @@ static class Server
 {
     static string token, host; static DateTime lastSeen = DateTime.UtcNow; static readonly ManualResetEvent quit = new ManualResetEvent(false);
 
+    public static readonly string Version = Assembly.GetExecutingAssembly().GetName().Version.ToString(2);
     public static void Run(bool noWindow)
     {
         var b = new byte[24]; using (var r = RandomNumberGenerator.Create()) r.GetBytes(b);
@@ -1455,9 +2302,10 @@ static class Server
         // Loopback only: nothing outside this computer can connect.
         var tcp = new TcpListener(IPAddress.Loopback, 0); tcp.Start();
         host = "127.0.0.1:" + ((IPEndPoint)tcp.LocalEndpoint).Port;
-        Store.Log("Started at " + host);
+        Store.Log("Started at " + host + ", version " + Version);
         string url = "http://" + host + "/#" + token, run = Path.Combine(Store.Dir, "running.txt");
         File.WriteAllText(run, url);
+        Scan.LookAuto();
         Updates.Start();
         new Thread(() =>
         {
@@ -1470,8 +2318,18 @@ static class Server
         }) { IsBackground = true }.Start();
         if (!noWindow) Ui.Open(url); else Console.WriteLine(url);
         // Close quietly a few minutes after the window goes away, unless something is still installing.
-        while (!quit.WaitOne(5000)) if (!Jobs.Running && (DateTime.UtcNow - lastSeen).TotalMinutes > 4) break;
-        quit.Set(); tcp.Stop(); try { File.Delete(run); } catch { }
+        new Thread(() =>
+        {
+            // You asked for your apps to start at sign-in. If Docker is down all the same, start it now.
+            Thread.Sleep(1000); while (Scan.Busy) Thread.Sleep(500);
+            if (Scan.Has("docker") && (Catalog.B(Scan.State, "autostart") || Catalog.B(Scan.State, "autostartOff")) && !Jobs.Running) { Updates.AfterJobs = true; Jobs.Add(new[] { Installer.Control("engine:docker", "start") }); }
+            // Leftovers of older versions, and downloads nobody continued for a day, go by themselves.
+            object stale, locked;
+            if (Scan.State.TryGetValue("leftStale", out stale) && (double)stale >= 1e6 && !(Scan.State.TryGetValue("readonly", out locked) && true.Equals(locked))) Jobs.Add(new[] { Installer.Control("models:leftovers", "tidy") });
+        }) { IsBackground = true }.Start();
+        if (Tray.Wanted) Tray.Start(url, () => quit.Set());
+        while (!quit.WaitOne(5000)) if (!Tray.On && !Jobs.Running && (DateTime.UtcNow - lastSeen).TotalMinutes > 4) break;
+        quit.Set(); Tray.Stop(); tcp.Stop(); try { File.Delete(run); } catch { }
     }
 
     static void Handle(Request q)
@@ -1501,13 +2359,13 @@ static class Server
             case "/api/state":
                 List<Dict> steps; lock (Jobs.Steps) steps = Jobs.Steps.ToArray().Select(s => s.View()).ToList();
                 object saved; Store.Load().TryGetValue("resume", out saved);
-                return new Dict { { "pc", Scan.State }, { "scanning", Scan.Busy }, { "updates", Updates.View() }, { "jobs", steps }, { "running", Jobs.Running }, { "restart", Jobs.NeedsRestart }, { "resume", saved }, { "domain", Private.Domain }, { "domainSaved", Private.Saved("domain") }, { "savedCount", Private.SavedCount } };
+                return new Dict { { "pc", Scan.State }, { "scanning", Scan.Busy }, { "updates", Updates.View() }, { "jobs", steps }, { "running", Jobs.Running }, { "restart", Jobs.NeedsRestart }, { "resume", saved }, { "domain", Private.Domain }, { "tray", Tray.On }, { "version", Version }, { "domainSaved", Private.Saved("domain") }, { "savedCount", Private.SavedCount } };
             case "/api/log":
                 var st = Jobs.Steps.ToArray().FirstOrDefault(s => s.Id == q.Query("id")); if (st == null) return new Dict { { "lines", new string[0] } };
                 lock (st.Log) return new Dict { { "lines", st.Log.ToArray() } };
             case "/api/check":
                 if (Jobs.Running) throw new Exception("Wait until the current work is finished, then check again.");
-                Updates.Start(); return ok;
+                Updates.Start(true); return ok;
             case "/api/install":
                 if (b.ContainsKey("logins")) Installer.SetLogins((Dict)b["logins"], Catalog.B(b, "remember"));
                 var items = Strings(b, "items"); var plan = Installer.Plan(items);
@@ -1522,18 +2380,37 @@ static class Server
                 // Ollama first, because newer models can need it. Big model downloads last.
                 var ups = Strings(b, "items").Distinct().Where(x => x.IndexOf(':') > 0 && Jobs.Pending(x) == null)
                     .OrderBy(x => x.StartsWith("engine:") ? 0 : x.StartsWith("model:") ? 2 : 1).Select(x => Installer.Control(x, "update")).ToList();
+                // Docker first when it is down, or the server apps would stay out of reach.
+                if (ups.Count > 0 && Scan.Has("docker") && Jobs.Pending("engine:docker") == null) ups.Insert(0, Installer.Control("engine:docker", "start"));
                 Jobs.Add(ups); return new Dict { { "ok", true }, { "steps", ups.Count } };
             case "/api/cancel": Jobs.Cancel(); return ok;
-            case "/api/terminal": Installer.Terminal(Catalog.S(b, "item")); return ok;
+            case "/api/terminal": if (Sh.Resting) throw new Exception("Ubuntu's disk is being changed. Wait until that is finished.");
+                Installer.Terminal(Catalog.S(b, "item")); return ok;
             case "/api/open":
                 var a = Catalog.App(Catalog.S(b, "id")); if (a == null || !a.ContainsKey("port")) throw new Exception("This app has no web page.");
                 Process.Start(new ProcessStartInfo("http://localhost:" + a["port"] + (Catalog.S(a, "path") == "" ? "/" : Catalog.S(a, "path"))) { UseShellExecute = true }); return ok;
             case "/api/login": return Installer.Login(Catalog.S(b, "id"));
             case "/api/forget": Private.ForgetAll(); return ok;
             case "/api/logs": return new Dict { { "text", Installer.Logs(Catalog.S(b, "id")) } };
+            case "/api/update-ollama": return new Dict { { "ok", true }, { "models", Installer.UpdateThenPull() } };
+            case "/api/folder": Scan.OpenModels(); return ok;
+            case "/api/driver": Gpus.DriverPage(Catalog.S(b, "maker")); return ok;
+            case "/api/power":
+                if (Catalog.S(b, "plan") != "") Power.Use(Catalog.S(b, "plan")); else if (b.ContainsKey("never")) Power.Never(Catalog.B(b, "never"), Catalog.B(b, "battery"));
+                return Power.Read();
+            case "/api/usage": return Usage.View(Catalog.B(b, "now"));
+            case "/api/grow":
+                double add; if (!double.TryParse(Catalog.S(b, "gb"), System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out add) || add < 1 || add > 16000) throw new Exception("Enter how many GB to add, as a whole number.");
+                if (Jobs.Running) throw new Exception("Wait until the current work is finished, then try again.");
+bool backup = Catalog.B(b, "backup");
+                Jobs.Add(new[] { new JobStep { Key = "disk", Title = "Add space to Ubuntu", Action = "setup", Work = s => Disk.Grow(s, add, backup) } }); return ok;
+            case "/api/repair":
+                if (Jobs.Running) throw new Exception("Wait until the current work is finished, then try again.");
+                bool copy = Catalog.B(b, "backup");
+                Jobs.Add(new[] { new JobStep { Key = "disk", Title = "Repair Ubuntu's disk", Action = "setup", Work = s => Disk.Repair(s, copy) } }); return ok;
             case "/api/gpu": Process.Start(new ProcessStartInfo("cmd.exe", "/k nvidia-smi -l 1") { UseShellExecute = true }); return ok;
             case "/api/domain":
-                string dom = Catalog.S(b, "domain").Trim().ToLower();
+                string dom = Regex.Replace(Catalog.S(b, "domain").Trim().ToLower(), @"^https?://|/.*$", ""); dom = Regex.Replace(dom, @"^(n8n|odysseus)\.(?=[^.]+\.)", "");
                 if (dom != "" && !Regex.IsMatch(dom, @"^([a-z0-9-]+\.)+[a-z]{2,}$")) throw new Exception("Enter a domain like example.com, or leave it empty.");
                 if (dom == "") { Private.Forget("domain"); Private.Set("domain", "", false); } else Private.Set("domain", dom, Catalog.B(b, "remember")); return ok;
             case "/api/network":
@@ -1545,7 +2422,15 @@ static class Server
                 Jobs.Add(new[] { new JobStep { Key = "network", Title = "Home network access", Action = "setup", Work = s => Sh.Elevate(job, s.Say) == 0 } }); return ok;
             case "/api/autostart":
                 bool want = Catalog.B(b, "on");
-                Jobs.Add(new[] { new JobStep { Key = "autostart", Title = want ? "Turn on autostart" : "Turn off autostart", Action = "setup", Work = s => Sh.Elevate(want ? "autostart-on" : "autostart-off", s.Say) == 0 } }); return ok;
+// Not part of the queue, or it would wait behind every download.
+                int done = Sh.Elevate(want ? "autostart-on" : "autostart-off", x => Store.Log("[Autostart] " + x)); Scan.LookAuto(); Scan.Start();
+                if (done == 1223) throw new Exception("Permission was not given, so nothing was changed.");
+                if (done != 0 || Catalog.B(Scan.State, "autostart") != want) throw new Exception("Windows did not accept this. The log says why.");
+                return ok;
+            case "/api/tray":
+                bool keep = Catalog.B(b, "on"); Store.Set("tray", keep);
+                if (keep) { Tray.Start("http://" + host + "/#" + token, () => quit.Set()); if (!Tray.On) throw new Exception("The icon could not be shown."); } else Tray.Stop();
+                return ok;
             case "/api/restart": Process.Start(new ProcessStartInfo("shutdown.exe", "/r /t 5") { UseShellExecute = false, CreateNoWindow = true }); return ok;
             case "/api/models": return Live();
             case "/api/winget": return Search(Catalog.S(b, "q"));

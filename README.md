@@ -12,7 +12,9 @@ A Windows app that installs AI for you. Tick what you want, press Install, and i
 
 Gold, silver and bronze stars mark the three most popular picks in each list. Choosing one as a quick pick also selects what it needs, such as Ollama and a model for n8n.
 
-You can install everything at once, see live progress, and later open, stop or remove what you installed, and update what is out of date. The app looks for updates once when you open it, or when you press Check for updates under My AI. An Update button appears only next to something that has a newer version.
+You can install everything at once, see live progress, and later open, stop or remove what you installed, and update what is out of date. The app looks for updates once when you open it, or when you press Check for updates under My AI. An Update button appears only next to something that has a newer version. After a model is updated, files left over from its older version are deleted. If older leftovers or unfinished downloads are found, My AI shows how much space they use and a Clean up button.
+
+The System page shows processor, memory, graphics card and drive use, what your models and server apps are using, and how full Ubuntu's disk is. It can also make that disk bigger (needs WSL 2.5 or newer), keep the PC from going to sleep and switch the power plan. It reads every 30 seconds, only while the page is open. Under Sharing and startup you can let the app stay in the system tray after its window is closed. Point at the icon for a quick readout.
 
 ![Choosing models](docs/models.png)
 

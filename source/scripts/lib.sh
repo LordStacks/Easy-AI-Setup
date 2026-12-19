@@ -1,7 +1,18 @@
 export DEBIAN_FRONTEND=noninteractive
 say() { echo "$*"; }
 die() { echo "ERROR: $*"; exit 1; }
-start_docker() { systemctl start docker 2>/dev/null || service docker start >/dev/null 2>&1 || true; command -v docker >/dev/null 2>&1 || die "Docker is not installed in Ubuntu."; }
+start_docker() {
+  command -v docker >/dev/null 2>&1 || die "Docker is not installed in Ubuntu."
+  ! docker info >/dev/null 2>&1 || return 0
+  say "Starting Docker..."
+  systemctl start docker 2>/dev/null || service docker start >/dev/null 2>&1 || true
+  for _ in $(seq 1 15); do ! docker info >/dev/null 2>&1 || return 0; sleep 1; done
+  # Neither way of starting it worked, so start it directly.
+  pgrep -x dockerd >/dev/null || { nohup setsid dockerd >/dev/shm/dockerd.log 2>&1 </dev/null & }
+  for _ in $(seq 1 30); do ! docker info >/dev/null 2>&1 || return 0; sleep 1; done
+  tail -n 4 /dev/shm/dockerd.log 2>/dev/null || true
+  die "Docker did not start in Ubuntu."
+}
 secret() { openssl rand -hex "${1:-16}"; }
 # set_env FILE KEY VALUE
 set_env() {
