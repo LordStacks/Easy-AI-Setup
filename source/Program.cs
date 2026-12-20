@@ -21,7 +21,7 @@ using Dict = System.Collections.Generic.Dictionary<string, object>;
 
 [assembly: AssemblyTitle("AI Installer")]
 [assembly: AssemblyProduct("AI Installer")]
-[assembly: AssemblyVersion("4.8.0.0")]
+[assembly: AssemblyVersion("4.9.0.0")]
 
 static class Program
 {

@@ -57,23 +57,28 @@ stores() {
 lists() { local t; for t in manifests-v2 manifests; do [ ! -d "$1/$t" ] || find "$1/$t" -mindepth 4 -maxdepth 4 \( -type f -o -type l \) ! -name '.*'; done; }
 # The folder that holds the most models.
 main_store() { local d n best='' most=-1; while IFS= read -r d; do n=$(lists "$d" | wc -l); if [ "$n" -gt "$most" ]; then most=$n; best=$d; fi; done < <(stores); echo "$best"; }
-# Shows the model folder at a second place that every user may read and nobody can change.
-# The private folder around it stays private. The view is gone after Ubuntu restarts and is made again when asked for.
+# Builds a folder that every user may read and nobody can change. It has one text file per model, with its real name,
+# because Ollama stores the models themselves under code names. "Model files" in it shows Ollama's own folder.
+# The private folder around that stays private. All of it is gone after Ubuntu restarts and is made again when asked for.
 VIEW=/run/ollama-models
 view() {
-  local d; d=$(main_store); [ -n "$d" ] || return 1
-  mkdir -p "$VIEW"; chmod 755 "$VIEW" 2>/dev/null || true
-  if [ "$(stat -c %d:%i "$d")" != "$(stat -c %d:%i "$VIEW")" ]; then
-    ! mountpoint -q "$VIEW" || umount -l "$VIEW"
-    mount --bind "$d" "$VIEW" || return 1
-  fi
+  local d name size f where; d=$(main_store); [ -n "$d" ] || return 1
+  while mountpoint -q "$VIEW/Model files" 2>/dev/null; do umount -l "$VIEW/Model files" || return 1; done
+  while mountpoint -q "$VIEW" 2>/dev/null; do umount -l "$VIEW" || return 1; done
+  mkdir -p "$VIEW" && mount -t tmpfs -o size=16m,mode=755,nosuid,nodev tmpfs "$VIEW" || return 1
+  mkdir "$VIEW/Model files"
+  mount --bind "$d" "$VIEW/Model files" && mount -o remount,bind,ro,nosuid,nodev "$VIEW/Model files" || { umount -l "$VIEW/Model files"; umount -l "$VIEW"; return 1; }
+  while IFS='|' read -r name size where; do
+    f=${name//[^A-Za-z0-9._-]/ }
+    printf '%s\r\n' "Model: $name" "Size: ${size:-unknown}" "Biggest file: Model files\\blobs\\$where" "" "Ollama stores models under code names, and parts can be shared between models." "To remove a model, use AI Installer." > "$VIEW/$f${size:+ ($size)}.txt"
+  done < <(disk_models files | cut -c2-)
   # Never leave a view that can be written to.
-  mount -o remount,bind,ro,nosuid,nodev "$VIEW" || { umount -l "$VIEW"; return 1; }
+  mount -o remount,ro "$VIEW" || { umount -l "$VIEW/Model files"; umount -l "$VIEW"; return 1; }
   echo "@view|$VIEW"
 }
-# Prints "~name|size" for each model stored on disk.
+# Prints "~name|size" for each model stored on disk. With "files" also the name of its biggest file.
 disk_models() {
-  local d f host ns model tag name sum ds more seen='|' rest
+  local d f host ns model tag name sum ds more seen='|' rest big
   local -A size
   while IFS= read -r d; do
     size=(); while read -r sum f; do size[$f]=$sum; done < <(find "$d/blobs" -maxdepth 1 -type f -name 'sha256-*' -printf '%s %f\n' | grep -vE -- '-partial')
@@ -86,8 +91,8 @@ disk_models() {
       if grep -q '"manifests"' "$f"; then
         more=$(for x in $ds; do [ "${size[$x]:-9999999}" -gt 4000000 ] || grep -aoE "sha256[:-]$HEX" "$d/blobs/$x" || true; done | tr : - | sort -u); ds=$(printf '%s\n%s\n' "$ds" "$more" | sort -u)
       fi
-      sum=0; for x in $ds; do sum=$((sum + ${size[$x]:-0})); done
-      seen="$seen$name|"; echo "~$name|$(human $sum)"
+      sum=0; big=''; for x in $ds; do sum=$((sum + ${size[$x]:-0})); [ "${size[$x]:-0}" -le "${size[${big:-none}]:-0}" ] || big=$x; done
+      seen="$seen$name|"; echo "~$name|$(human $sum)${1:+|$big}"
     done < <(lists "$d")
   done < <(stores)
 }

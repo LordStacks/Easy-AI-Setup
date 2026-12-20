@@ -1,5 +1,10 @@
 # Changes
 
+## 4.9 (19 December 2026)
+- Installed models that are not in the Ollama library, such as ones from Hugging Face, are listed at the top of the Models page. "Runs well here" also lists every model you already have.
+- The Hugging Face model in Author's Favs is no longer part of the built-in list. Added by hand, it shows like any other model of yours.
+- The model folder shows one entry per model with its real name and size.
+
 ## 4.8 (19 December 2026)
 - The switch for starting at sign-in shows the right state as soon as the app opens, and changes at once, also while downloads are running.
 - A new version of the app no longer asks to replace the sign-in copy, unless the part that runs at sign-in has changed.

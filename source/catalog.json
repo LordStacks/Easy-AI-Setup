@@ -4708,15 +4708,6 @@
    "cloud": false,
    "feat": false,
    "pick": ""
-  },
-  {
-   "name": "hf.co/DavidAU/OpenAi-GPT-oss-20b-abliterated-uncensored-NEO-Imatrix-gguf",
-   "by": "DavidAU",
-   "sizes": [],
-   "tags": [],
-   "cloud": false,
-   "feat": true,
-   "pick": ""
   }
  ],
  "asOf": "2026-12-14",
