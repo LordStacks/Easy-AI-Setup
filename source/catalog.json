@@ -1067,9 +1067,304 @@
    "run": "-v localai_models:/models -v localai_backends:/backends -v localai_data:/data -v localai_config:/configuration",
    "gb": 3,
    "terms": "https://github.com/mudler/LocalAI/blob/HEAD/LICENSE"
+  },
+  {
+   "id": "openhands",
+   "kind": "docker",
+   "name": "OpenHands",
+   "by": "OpenHands",
+   "cat": "agents",
+   "desc": "Coding agents you run from one page. Works in its own projects folder.",
+   "images": [
+    "ghcr.io/openhands/agent-canvas:latest"
+   ],
+   "port": 8000,
+   "inner": 8000,
+   "run": "-e AGENT_CANVAS_ALLOW_LAN_SESSION_KEY=true -v openhands-state:/home/openhands/.openhands -v /opt/ai/openhands-projects:/projects",
+   "gb": 5,
+   "ollama": true,
+   "path": "/canvas",
+   "note": "Projects are in /opt/ai/openhands-projects in Ubuntu.",
+   "terms": "https://github.com/OpenHands/OpenHands/blob/HEAD/LICENSE"
+  },
+  {
+   "id": "agent-zero",
+   "kind": "docker",
+   "name": "Agent Zero",
+   "by": "Agent Zero",
+   "cat": "agents",
+   "desc": "General agent with its own Linux workspace, terminal and browser.",
+   "images": [
+    "docker.io/agent0ai/agent-zero:latest"
+   ],
+   "port": 5080,
+   "inner": 80,
+   "run": "-v a0_usr:/a0/usr",
+   "gb": 8,
+   "ollama": true,
+   "terms": "https://github.com/agent0ai/agent-zero/blob/HEAD/LICENSE"
+  },
+  {
+   "id": "goose",
+   "kind": "winget",
+   "pkg": "AgenticAIFoundation.gooseDesktop",
+   "name": "goose",
+   "by": "Agentic AI Foundation",
+   "cat": "agents",
+   "desc": "Open source agent that installs, edits and tests with any model.",
+   "terms": "https://github.com/aaif-goose/goose/blob/HEAD/LICENSE"
+  },
+  {
+   "id": "goose-cli",
+   "kind": "winget",
+   "pkg": "AgenticAIFoundation.gooseCLI",
+   "name": "goose CLI",
+   "by": "Agentic AI Foundation",
+   "cat": "cli",
+   "desc": "The goose agent in the terminal.",
+   "cmd": "goose",
+   "terms": "https://github.com/aaif-goose/goose/blob/HEAD/LICENSE"
+  },
+  {
+   "id": "lemonade",
+   "kind": "winget",
+   "pkg": "AMD.LemonadeServer",
+   "name": "Lemonade Server",
+   "by": "AMD",
+   "cat": "local",
+   "desc": "Runs models on AMD graphics cards and AI processors.",
+   "terms": "https://github.com/lemonade-sdk/lemonade/blob/HEAD/LICENSE"
+  },
+  {
+   "id": "searxng",
+   "kind": "docker",
+   "name": "SearXNG",
+   "by": "SearXNG",
+   "cat": "web",
+   "desc": "Private web search on your own PC, without tracking.",
+   "images": [
+    "docker.io/searxng/searxng:latest"
+   ],
+   "port": 8888,
+   "inner": 8080,
+   "run": "-v searxng_config:/etc/searxng -v searxng_data:/var/cache/searxng",
+   "gb": 0.5,
+   "terms": "https://github.com/searxng/searxng/blob/HEAD/LICENSE"
+  },
+  {
+   "id": "qdrant",
+   "kind": "docker",
+   "name": "Qdrant",
+   "by": "Qdrant",
+   "cat": "web",
+   "desc": "Fast database that lets AI search your documents.",
+   "images": [
+    "docker.io/qdrant/qdrant:latest"
+   ],
+   "port": 6333,
+   "inner": 6333,
+   "run": "-v qdrant_data:/qdrant/storage",
+   "gb": 0.5,
+   "path": "/dashboard",
+   "terms": "https://github.com/qdrant/qdrant/blob/HEAD/LICENSE"
+  },
+  {
+   "id": "llmfit",
+   "kind": "winget",
+   "pkg": "AlexsJones.llmfit",
+   "name": "llmfit",
+   "by": "Alex Jones",
+   "cat": "speed",
+   "desc": "Shows which models run well on your hardware.",
+   "cmd": "llmfit",
+   "terms": "https://github.com/AlexsJones/llmfit/blob/HEAD/LICENSE"
+  },
+  {
+   "id": "crystaldiskmark",
+   "kind": "winget",
+   "pkg": "CrystalDewWorld.CrystalDiskMark",
+   "name": "CrystalDiskMark",
+   "by": "Crystal Dew World",
+   "cat": "speed",
+   "desc": "Measures how fast your M.2 and other drives read and write.",
+   "terms": "https://crystalmark.info/en/software/crystaldiskmark/crystaldiskmark-license/"
+  },
+  {
+   "id": "crystaldiskinfo",
+   "kind": "winget",
+   "pkg": "CrystalDewWorld.CrystalDiskInfo",
+   "name": "CrystalDiskInfo",
+   "by": "Crystal Dew World",
+   "cat": "speed",
+   "desc": "Health, temperature and wear of your drives.",
+   "terms": "https://crystalmark.info/en/software/crystaldiskinfo/crystaldiskinfo-license/"
+  },
+  {
+   "id": "hwinfo",
+   "kind": "winget",
+   "pkg": "REALiX.HWiNFO",
+   "name": "HWiNFO",
+   "by": "REALiX",
+   "cat": "speed",
+   "desc": "Every sensor in the PC. Shows when heat slows a card or drive down.",
+   "terms": "https://www.hwinfo.com/files/license.pdf"
+  },
+  {
+   "id": "gpu-z",
+   "kind": "winget",
+   "pkg": "TechPowerUp.GPU-Z",
+   "name": "GPU-Z",
+   "by": "TechPowerUp",
+   "cat": "speed",
+   "desc": "Details of each graphics card, including its connection speed.",
+   "terms": "https://www.techpowerup.com/gpuz/"
+  },
+  {
+   "id": "afterburner",
+   "kind": "winget",
+   "pkg": "Guru3D.Afterburner",
+   "name": "MSI Afterburner",
+   "by": "MSI",
+   "cat": "speed",
+   "desc": "Fan curves and power limits for graphics cards. Overclocking is at your own risk.",
+   "terms": "https://www.msi.com/Landing/afterburner/graphics-cards"
+  },
+  {
+   "id": "nvcleanstall",
+   "kind": "winget",
+   "pkg": "TechPowerUp.NVCleanstall",
+   "name": "NVCleanstall",
+   "by": "TechPowerUp",
+   "cat": "speed",
+   "desc": "Installs NVIDIA drivers without the extras.",
+   "terms": "https://www.techpowerup.com/download/techpowerup-nvcleanstall/"
+  },
+  {
+   "id": "wiztree",
+   "kind": "winget",
+   "pkg": "AntibodySoftware.WizTree",
+   "name": "WizTree",
+   "by": "Antibody Software",
+   "cat": "speed",
+   "desc": "Finds what fills a drive, in seconds.",
+   "terms": "https://diskanalyzer.com/eula"
+  },
+  {
+   "id": "rammap",
+   "kind": "winget",
+   "pkg": "Microsoft.Sysinternals.RAMMap",
+   "name": "RAMMap",
+   "by": "Microsoft",
+   "cat": "speed",
+   "desc": "Shows what Windows uses your memory for.",
+   "cmd": "rammap",
+   "terms": "https://learn.microsoft.com/en-us/sysinternals/license-terms"
+  },
+  {
+   "id": "process-lasso",
+   "kind": "winget",
+   "pkg": "BitSum.ProcessLasso",
+   "name": "Process Lasso",
+   "by": "Bitsum",
+   "cat": "speed",
+   "desc": "Keeps busy programs from slowing the PC down.",
+   "terms": "https://bitsum.com/terms-of-use/"
+  },
+  {
+   "id": "tailscale",
+   "kind": "winget",
+   "pkg": "Tailscale.Tailscale",
+   "name": "Tailscale",
+   "by": "Tailscale",
+   "cat": "speed",
+   "desc": "Private connection to your AI from anywhere, without opening ports.",
+   "terms": "https://github.com/tailscale/tailscale/blob/HEAD/LICENSE"
   }
  ],
  "models": [
+  {
+   "name": "muse-glimmer-1.5",
+   "by": "Meta",
+   "sizes": [
+    "30b"
+   ],
+   "tags": [
+    "vision",
+    "tools",
+    "thinking"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "molmoweb2",
+   "by": "Ai2",
+   "sizes": [
+    "2b",
+    "4b",
+    "9b",
+    "27b"
+   ],
+   "tags": [
+    "vision"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "clef-2",
+   "by": "Cloudflare",
+   "sizes": [],
+   "tags": [
+    "vision",
+    "decision"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "nemotron-3.5-decision",
+   "by": "NVIDIA",
+   "sizes": [
+    "8b"
+   ],
+   "tags": [
+    "decision"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "embeddinggemma-biomed",
+   "by": "Google",
+   "sizes": [
+    "740m"
+   ],
+   "tags": [
+    "vision",
+    "embedding"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
+  {
+   "name": "d3.1-nano",
+   "by": "Semantic Router Labs",
+   "sizes": [
+    "2b"
+   ],
+   "tags": [
+    "decision"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": ""
+  },
   {
    "name": "flint-1.1",
    "by": "",
@@ -4708,9 +5003,99 @@
    "cloud": false,
    "feat": false,
    "pick": ""
+  },
+  {
+   "name": "hf.co/SC117/Qwen4-35B-A3B-abliterated-UD-GGUF",
+   "title": "Qwen4 35B by SC117",
+   "by": "SC117",
+   "sizes": [
+    "UD-Q4_K_M"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": "",
+   "obl": true,
+   "hf": "SC117/Qwen4-35B-A3B-abliterated-UD-GGUF",
+   "downloads": 8787759
+  },
+  {
+   "name": "huihui_ai/Qwen3.8-abliterated",
+   "title": "Qwen3.8 27B by Huihui",
+   "by": "Huihui AI",
+   "sizes": [
+    "27b"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": "",
+   "obl": true,
+   "hf": "huihui-ai/Huihui-Qwen3.8-27B-abliterated-GGUF",
+   "downloads": 5492793
+  },
+  {
+   "name": "hf.co/0bserverx/Qwen3.8-27B-Heretic-Abliterated-Uncensored-GGUF",
+   "title": "Qwen3.8 27B Heretic by 0bserverx",
+   "by": "0bserverx",
+   "sizes": [
+    "Q4_K_M"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": "",
+   "obl": true,
+   "hf": "0bserverx/Qwen3.8-27B-Heretic-Abliterated-Uncensored-GGUF",
+   "downloads": 5086170
+  },
+  {
+   "name": "hf.co/SC117/Qwen3.8-Flash-Next-GSQ-RCO-abliterated-GGUF",
+   "title": "Qwen3.8 Flash Next by SC117",
+   "by": "SC117",
+   "sizes": [
+    "IQ2_XS"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": "",
+   "obl": true,
+   "hf": "SC117/Qwen3.8-Flash-Next-GSQ-RCO-abliterated-GGUF",
+   "downloads": 3408090
+  },
+  {
+   "name": "huihui_ai/Qwen4-abliterated",
+   "title": "Qwen4 35B by Huihui",
+   "by": "Huihui AI",
+   "sizes": [
+    "latest"
+   ],
+   "tags": [],
+   "cloud": false,
+   "feat": false,
+   "pick": "",
+   "obl": true,
+   "hf": "huihui-ai/Huihui-Qwen4-35B-A3B-abliterated-GGUF",
+   "downloads": 2860540
+  },
+  {
+   "name": "hf.co/fdtn-ai/Foundation-Sec-8B-Reasoning-Q4_K_M-GGUF",
+   "title": "Foundation-Sec 8B Reasoning",
+   "by": "Cisco",
+   "sizes": [
+    "Q4_K_M"
+   ],
+   "tags": [
+    "thinking"
+   ],
+   "cloud": false,
+   "feat": false,
+   "pick": "",
+   "keep": true
   }
  ],
- "asOf": "2026-12-14",
+ "asOf": "2026-12-19",
  "ranks": {
   "chat": {
    "top": [
@@ -4866,6 +5251,113 @@
     "winget:Git.Git"
    ],
    "why": "with Node.js and Git"
+  },
+  "openhands": {
+   "with": [
+    "model"
+   ],
+   "why": "with Ollama and a model to code with"
+  },
+  "agent-zero": {
+   "with": [
+    "model"
+   ],
+   "why": "with Ollama and a model to think with"
   }
+ },
+ "gb": {
+  "qwen4": 37,
+  "inkling-2-mini": 19,
+  "gpt-oss:120b": 65,
+  "gpt-oss:20b": 14,
+  "qwen3.8:27b": 18,
+  "gemma4:26b": 18,
+  "gemma4:31b": 20,
+  "qwen3-coder:30b": 19,
+  "qwen3-coder-next": 52,
+  "devstral-small-2:24b": 15,
+  "qwen3.5:9b": 6.6,
+  "hf.co/fdtn-ai/Foundation-Sec-8B-Reasoning-Q4_K_M-GGUF:Q4_K_M": 4.9,
+  "hf.co/SC117/Qwen4-35B-A3B-abliterated-UD-GGUF:UD-Q4_K_M": 35.2,
+  "huihui_ai/Qwen3.8-abliterated:27b": 18,
+  "hf.co/0bserverx/Qwen3.8-27B-Heretic-Abliterated-Uncensored-GGUF:Q4_K_M": 16.6,
+  "hf.co/SC117/Qwen3.8-Flash-Next-GSQ-RCO-abliterated-GGUF:IQ2_XS": 68.5,
+  "huihui_ai/Qwen4-abliterated:latest": 36
+ },
+ "top5": [
+  {
+   "id": "security",
+   "name": "Cyber security",
+   "desc": "Alerts, threat reports and finding weak spots.",
+   "top": [
+    "qwen3.5:9b",
+    "hf.co/fdtn-ai/Foundation-Sec-8B-Reasoning-Q4_K_M-GGUF:Q4_K_M",
+    "qwen3.6:35b",
+    "glm-5.3:cloud",
+    "kimi-k3:cloud"
+   ],
+   "by": "Ertas AI's list of tested security models, October 2026",
+   "url": "https://www.ertas.ai/blog/cybersecurity-ai-air-gapped-on-premise"
+  },
+  {
+   "id": "coding",
+   "name": "Coding",
+   "desc": "Writing, fixing and explaining code.",
+   "top": [
+    "qwen4",
+    "qwen3.8:27b",
+    "gemma4:26b",
+    "devstral-small-2:24b",
+    "qwen3-coder:30b"
+   ],
+   "by": "Proje Defteri's guide to local coding models, December 2026",
+   "url": "https://projedefteri.com/en/blog/best-local-llm-for-coding/"
+  },
+  {
+   "id": "general",
+   "name": "General purpose",
+   "desc": "Questions, writing and everyday help.",
+   "top": [
+    "qwen4",
+    "qwen3.8:27b",
+    "inkling-2-mini",
+    "gemma4:26b",
+    "gpt-oss:120b"
+   ],
+   "by": "Artificial Analysis index, models under 70 GB, December 2026",
+   "url": "https://pinggy.io/blog/top_5_local_llm_tools_and_models/"
+  },
+  {
+   "id": "hacking",
+   "name": "Hacking",
+   "desc": "Penetration tests on systems you own or may test.",
+   "top": [
+    "gemma4:26b",
+    "qwen4",
+    "qwen3.6:27b",
+    "qwen3-coder:30b",
+    "qwen3.8:27b"
+   ],
+   "by": "Sn1per's test of 28 local models, December 2026",
+   "url": "https://sn1persecurity.com/wordpress/local-llm-pentesting-benchmark/"
+  },
+  {
+   "id": "data",
+   "name": "Data analysis and system coordination",
+   "desc": "Working with data, tools and several steps at once.",
+   "top": [
+    "gpt-oss:120b",
+    "gemma4:31b",
+    "qwen3-coder-next",
+    "qwen3.8:27b",
+    "qwen3.6:27b"
+   ],
+   "by": "MLJAR's data analysis test for 1 to 3, and bestllmfor.com's list for agents for 4 and 5, 2026",
+   "url": "https://mljar.com/local-llm/best-local-llm-data-analysis/"
+  }
+ ],
+ "oblOf": {
+  "qwen4": "huihui_ai/Qwen4-abliterated:latest",
+  "qwen3.8:27b": "huihui_ai/Qwen3.8-abliterated:27b"
  }
 }

@@ -21,7 +21,7 @@ using Dict = System.Collections.Generic.Dictionary<string, object>;
 
 [assembly: AssemblyTitle("AI Installer")]
 [assembly: AssemblyProduct("AI Installer")]
-[assembly: AssemblyVersion("4.9.0.0")]
+[assembly: AssemblyVersion("1.0.0.0")]
 
 static class Program
 {
@@ -357,6 +357,7 @@ static class Admin
             {
                 case "wsl": return Sh.Run("wsl.exe", "--install -d " + Sh.Distro + " --no-launch", Say, null, 0);
                 case "gpu-restart": return Gpus.RestartStopped(Say);
+                case "trim": return Speed.Trim(Say);
                 case "wsl-update": return Sh.Run("wsl.exe", "--update", Say, null, 0);
                 case "ollama-firewall": return OllamaFirewall(a[3]);
                 case "network": return Network(Ports(a[3]), Ports(a[4]), a.Length > 5 ? a[5] : "");
@@ -447,11 +448,12 @@ static class Admin
     }
     static string Copy { get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "AI Installer", "AI Installer.exe"); } }
     // The copy only starts things at sign-in. It needs replacing only when that part has changed, not with every version.
-    static readonly Version Enough = new Version(4, 5);
+    // Test versions were numbered 4.0 to 4.9 before the first release, 1.0. Of those, 4.5 and later are still good.
     public static bool OldCopy()
     {
-        try { return !File.Exists(Copy) || AssemblyName.GetAssemblyName(Copy).Version < Enough; } catch { return false; }
+        try { return !File.Exists(Copy) || TooOld(AssemblyName.GetAssemblyName(Copy).Version); } catch { return false; }
     }
+    public static bool TooOld(Version v) { return v.Major == 4 && v.Minor < 5; }
     static string X(string s) { return System.Security.SecurityElement.Escape(s); }
 
     // Runs at sign-in: wakes Ubuntu, starts the services and repairs port forwards (Ubuntu's address changes on every boot).
@@ -495,6 +497,7 @@ static class Catalog
     public static readonly string Raw = Store.Resource("catalog.json");
     static readonly Dict data = Store.Json().Deserialize<Dict>(Raw);
     public static IEnumerable<Dict> Apps { get { return ((ArrayList)data["apps"]).Cast<Dict>(); } }
+    public static readonly HashSet<string> Models = new HashSet<string>(((ArrayList)data["models"]).Cast<Dict>().Select(m => (string)m["name"]));
     public static Dict App(string id) { return Apps.FirstOrDefault(a => (string)a["id"] == id); }
     public static string S(Dict a, string k) { object v; return a.TryGetValue(k, out v) && v != null ? v.ToString() : ""; }
     public static bool B(Dict a, string k) { object v; return a.TryGetValue(k, out v) && v is bool && (bool)v; }
@@ -1146,6 +1149,7 @@ static class Updates
     public static void Start(bool wake)
     {
         lock (gate) { if (busy) return; busy = true; finished.Clear(); }
+        Library.Refresh();
         Scan.Start();
         new Thread(() =>
         {
@@ -1339,7 +1343,15 @@ blobs() {
                 if (parts.Length == 1) path = "library/" + path; else if (parts.Length > 2) { host = parts[0]; path = path.Substring(host.Length + 1); }
                 string url = "https://" + host + "/v2/" + path + "/manifests/", accept = "application/vnd.ollama.manifest.list.v2+json, application/vnd.docker.distribution.manifest.v2+json", raw;
                 // Models you made yourself are not on the server, so there is nothing to update.
-                try { raw = Get(url + tag, accept); } catch (WebException ex) { if (Status(ex) == 404) return; throw; }
+                try { raw = Get(url + tag, accept); }
+                catch (WebException ex)
+                {
+                    if (Status(ex) == 404) return;
+                    // Models in several files have no list for Ollama, so their own files are compared.
+                    string split = Status(ex) == 400 ? Library.Parts(name) : null; if (split == null) throw;
+                    if (!split.Split(new[] { '\n' }).All(x => have.Contains("sha256:" + x.Split(new[] { '|' })[1]))) add("model:" + name, "A newer version is available.", Hash(split));
+                    return;
+                }
                 var top = Store.Json().Deserialize<Dict>(raw); var sets = new List<List<string>>(); object v;
                 if (top.TryGetValue("manifests", out v) && v is ArrayList)
                 {
@@ -1390,7 +1402,7 @@ blobs() {
     {
         var q = (HttpWebRequest)WebRequest.Create(url); q.UserAgent = "AI-Installer"; q.Timeout = 20000; q.ReadWriteTimeout = 20000; if (accept != null) q.Accept = accept; return q;
     }
-    static string Get(string url, string accept)
+    public static string Get(string url, string accept)
     {
         using (var a = Ask(url, accept).GetResponse()) using (var s = new StreamReader(a.GetResponseStream(), Encoding.UTF8)) return s.ReadToEnd();
     }
@@ -1429,6 +1441,147 @@ blobs() {
             }
         }
         throw new Exception("no answer from " + host);
+    }
+}
+
+// ------------------------------------------------------------------ the list of models
+
+// Keeps the list of models up to date without a new version of this program. It looks once when the app is opened and
+// when you press Check for updates. What it finds is kept in library.json, so the list is also there without internet.
+static class Library
+{
+    static readonly object gate = new object(), one = new object();
+    static Dict data = Load(); static volatile bool busy;
+    static string FilePath { get { return Path.Combine(Store.Dir, "library.json"); } }
+    static Dict Load()
+    {
+        try { return Store.Json().Deserialize<Dict>(File.ReadAllText(FilePath)) ?? new Dict(); } catch { return new Dict(); }
+    }
+    public static string Stamp { get { lock (gate) return Catalog.S(data, "at"); } }
+    public static Dict View() { lock (gate) return new Dict(data); }
+    public static void Refresh()
+    {
+        if (busy) return; busy = true;
+        new Thread(() => { try { Fetch(); } catch (Exception ex) { Store.Log("Model list: " + ex.Message); } finally { busy = false; } }) { IsBackground = true }.Start();
+    }
+    public static void Fetch()
+    {
+        lock (one)
+        {
+            var d = View(); string today = DateTime.Now.ToString("yyyy-MM-dd"); Exception bad = null; object v;
+            try
+            {
+                var l = Server.Parse(Updates.Get("https://ollama.com/library?sort=newest", null));
+                if (l.Count < 50) throw new Exception("ollama.com sent an unexpected page. Your current list is unchanged.");
+                d["models"] = l;
+                // The day each model was first seen here. Only for models that did not come with this version.
+                var seen = d.TryGetValue("seen", out v) && v is Dict ? new Dict((Dict)v) : new Dict();
+                foreach (var m in l) { string n = (string)m["name"]; if (Catalog.Models.Contains(n)) seen.Remove(n); else if (!seen.ContainsKey(n)) seen[n] = today; }
+                d["seen"] = seen;
+            }
+            catch (Exception ex) { bad = ex; }
+            try
+            {
+                var l = Popular(Updates.Get("https://huggingface.co/api/models?search=abliterated&filter=gguf&sort=downloads&direction=-1&limit=60", null));
+                if (l.Count > 0) d["obliterated"] = l;
+            }
+            catch (Exception ex) { Store.Log("Obliterated models: " + ex.Message); }
+            if (bad == null) d["at"] = DateTime.Now.ToString("s");
+            lock (gate) data = d;
+            try { File.WriteAllText(FilePath + ".tmp", Store.Json().Serialize(d)); if (File.Exists(FilePath)) File.Delete(FilePath); File.Move(FilePath + ".tmp", FilePath); } catch (Exception ex) { Store.Log("Model list: " + ex.Message); }
+            if (bad != null) throw bad;
+        }
+    }
+    // Only builds that many people use and like. Copies with many downloads and hardly any likes are left out,
+    // and so are builds made for other programs and for sexual content.
+    static readonly Regex Skip = new Regex(@"strata|[-_]ds4|mlx|nsfw|porn|sex|erotic|hentai|lewd|roleplay|[-_]rp[-_]", RegexOptions.IgnoreCase);
+    public static List<Dict> Popular(string json)
+    {
+        var r = new List<Dict>();
+        foreach (Dict m in Store.Json().Deserialize<ArrayList>(json))
+        {
+            string id = Catalog.S(m, "id"); double n, likes;
+            if (!Regex.IsMatch(id, @"^[A-Za-z0-9][\w.-]*/[A-Za-z0-9][\w.-]*$") || Skip.IsMatch(id) || Catalog.B(m, "private")) continue;
+            if (!double.TryParse(Catalog.S(m, "downloads"), out n) || !double.TryParse(Catalog.S(m, "likes"), out likes) || n < 100000 || likes < 50) continue;
+            r.Add(new Dict { { "id", id }, { "downloads", n }, { "likes", likes } });
+        }
+        return r;
+    }
+
+    // For a Hugging Face model that is cut into several files: one line per file, "size|sha256|address|name".
+    // Null for every other model, because Ollama downloads those by itself.
+    public static string Parts(string model)
+    {
+        var m = Regex.Match(model, @"^(?:hf\.co|huggingface\.co)/([A-Za-z0-9][\w.-]*/[A-Za-z0-9][\w.-]*?)(?::([\w.-]+))?$"); if (!m.Success) return null;
+        string repo = m.Groups[1].Value;
+        return Choose(Updates.Get("https://huggingface.co/api/models/" + repo + "/tree/main?recursive=true", null), repo, m.Groups[2].Value);
+    }
+    class Part { public string Set, Path, Sha; public int No, Of; public double Size; }
+    public static string Choose(string json, string repo, string tag)
+    {
+        if (tag.ToLower() == "latest") tag = "";
+        var split = new List<Part>(); bool whole = false; object v;
+        foreach (Dict f in Store.Json().Deserialize<ArrayList>(json))
+        {
+            string p = Catalog.S(f, "path"), name = p.Substring(p.LastIndexOf('/') + 1);
+            if (!name.EndsWith(".gguf", StringComparison.OrdinalIgnoreCase) || Regex.IsMatch(name, @"^(mmproj|mtp|imatrix)|mmproj", RegexOptions.IgnoreCase)) continue;
+            var c = Regex.Match(p, @"^(.+)-(\d{5})-of-(\d{5})\.gguf$");
+            if (!c.Success) { if (tag == "" || Ends(name.Substring(0, name.Length - 5), tag)) whole = true; continue; }
+            string sha = f.TryGetValue("lfs", out v) && v is Dict ? Catalog.S((Dict)v, "oid") : "";
+            if (!Regex.IsMatch(sha, "^[0-9a-f]{64}$") || !Regex.IsMatch(p, @"^[\w./+-]+$")) continue;
+            split.Add(new Part { Set = c.Groups[1].Value, Path = p, Sha = sha, No = int.Parse(c.Groups[2].Value), Of = int.Parse(c.Groups[3].Value), Size = double.Parse(Catalog.S(f, "size"), System.Globalization.CultureInfo.InvariantCulture) });
+        }
+        if (whole || split.Count == 0) return null;
+        var sets = split.GroupBy(x => x.Set).Select(g => g.OrderBy(x => x.No).ToList()).Where(g => g.Count == g[0].Of && g.Select((x, i) => x.No == i + 1).All(x => x)).ToList();
+        List<Part> pick;
+        if (tag != "") pick = sets.Where(g => Ends(g[0].Set, tag)).OrderBy(g => Folder(g[0].Set).Equals(tag, StringComparison.OrdinalIgnoreCase) ? 0 : 1).ThenBy(g => g[0].Set.Length).FirstOrDefault();
+        else pick = sets.OrderBy(g => Ends(g[0].Set, "Q4_K_M") ? 0 : Regex.IsMatch(g[0].Set, "Q4", RegexOptions.IgnoreCase) ? 1 : 2).ThenBy(g => g.Sum(x => x.Size)).FirstOrDefault();
+        if (pick == null) return null;
+        return string.Join("\n", pick.Select(x => x.Size.ToString("0", System.Globalization.CultureInfo.InvariantCulture) + "|" + x.Sha + "|https://huggingface.co/" + repo + "/resolve/main/" + x.Path.Replace("+", "%2B") + "|" + x.Path.Substring(x.Path.LastIndexOf('/') + 1)));
+    }
+    static string Folder(string set) { int i = set.LastIndexOf('/'); return i < 0 ? "" : set.Substring(0, i); }
+    static bool Ends(string name, string tag) { return Regex.IsMatch(name, "(^|[-._/])" + Regex.Escape(tag) + "$", RegexOptions.IgnoreCase); }
+}
+
+// ------------------------------------------------------------------ speed
+
+static class Speed
+{
+    static string Ask(string what, int ms) { return Sh.WslCapture(Store.Resource("models.sh") + "\n" + Store.Resource("speed.sh") + "\n" + what + "\n", ms); }
+    public static Dict Do(string what)
+    {
+        if (what == "trim")
+        {
+            int c = Sh.Elevate("trim", x => Store.Log("[Refresh drives] " + x));
+            if (c == 1223) throw new Exception("Permission was not given, so nothing was changed.");
+            if (c != 0) throw new Exception("Windows could not refresh every drive. The log says which.");
+            return new Dict { { "ok", true } };
+        }
+        string run = what == "on" ? "speed_on" : what == "off" ? "speed_off" : what == "test" ? "speed_test" : what == "" ? "speed_state" : null;
+        if (run == null) throw new Exception("Unknown request.");
+        if (what != "" && Jobs.Running) throw new Exception("Wait until the current work is finished, then try again.");
+        if (!Catalog.B(Scan.State, "wsl") || !Catalog.B(Scan.State, "ollama")) return new Dict { { "state", "none" } };
+        string o = Ask(run, what == "" ? 30000 : 180000); if (what != "") Store.Log("[Speed] " + what + ": " + o.Trim());
+        var bad = Regex.Match(o, @"^ERROR: (.+?)\s*$", RegexOptions.Multiline); if (bad.Success) throw new Exception(bad.Groups[1].Value);
+        if (what == "test")
+        {
+            var m = Regex.Match(o, @"^@read\|([\d.]+)\|([\d.]+)\|(\d+)", RegexOptions.Multiline); if (!m.Success) throw new Exception("The drive could not be measured.");
+            return new Dict { { "read", m.Groups[1].Value }, { "big", m.Groups[2].Value }, { "seconds", m.Groups[3].Value } };
+        }
+        var st = Regex.Match(o, @"^@speed\|(\w+)", RegexOptions.Multiline); if (!st.Success) throw new Exception("Ubuntu did not answer. Try again.");
+        return new Dict { { "state", st.Groups[1].Value } };
+    }
+    // Tells each built-in SSD which space is free, so it can keep writing fast. Windows also does this by itself now and then.
+    public static int Trim(Action<string> say)
+    {
+        int bad = 0, n = 0;
+        foreach (var x in DriveInfo.GetDrives().Where(y => y.DriveType == DriveType.Fixed))
+        {
+            string l = x.Name.Substring(0, 1); if (!Regex.IsMatch(l, "^[A-Za-z]$")) continue;
+            int c = Sh.Run("powershell.exe", "-NoProfile -NonInteractive -Command \"$ErrorActionPreference='Stop'; $d=Get-Partition -DriveLetter " + l + " | Get-Disk | Get-PhysicalDisk; if ($d.MediaType -ne 'SSD') { exit 3 }; Optimize-Volume -DriveLetter " + l + " -ReTrim\"", say, null, 900000);
+            if (c == 0) { n++; say(l + ": refreshed."); } else if (c == 3) say(l + ": skipped, not an SSD."); else { bad++; say("ERROR: " + l + ": could not be refreshed."); }
+        }
+        say(n + " drives refreshed."); return bad > 0 || n == 0 ? 1 : 0;
     }
 }
 
@@ -1723,7 +1876,14 @@ static class Installer
     }
     static bool PullModel(JobStep s, string model)
     {
-        double best = 0; int tries = 0;
+        double best = 0; int tries = 0; string split = null;
+        try { split = Library.Parts(model); } catch (Exception ex) { Store.Log("File list of " + model + ": " + ex.Message); }
+        if (split != null)
+        {
+            if (UseWindowsOllama()) { s.Say("ERROR: This model comes in several files. AI Installer can only add it to Ollama in Ubuntu, not to Ollama for Windows."); return false; }
+            if (!s.Again && Updates.Newer(Catalog.S(Scan.State, "ollamaVer"), "0.35.0")) { s.Wants = "ollama"; s.Say("ERROR: This model needs a newer Ollama. Agree to the update when asked, or update Ollama in My AI, then try again."); return false; }
+            s.Say("This model comes in several files. AI Installer downloads and checks them, then Ollama puts them together. It works with text only.");
+        }
         while (true)
         {
             string err; bool stalled; double have;
@@ -1731,7 +1891,7 @@ static class Installer
             if (!UseWindowsOllama() && !Writable(s)) return false;
             long ub = UbuntuFree(), room = Math.Min(ub, DiskFree());
             if (ub < LowDisk) { s.Say("ERROR: Ubuntu's disk is full. Add space on the System page, or remove models you do not use in My AI, then try again."); return false; }
-            if (PullOnce(s, model, room, out err, out stalled, out have))
+            if (PullOnce(s, model, split, room, out err, out stalled, out have))
             {
                 s.Say("Downloaded.");
                 // Ubuntu keeps finished downloads in memory as a cache. Hand that memory back.
@@ -1746,7 +1906,7 @@ static class Installer
                 else { s.Wants = "ollama"; s.Say("ERROR: This model needs a newer Ollama. Agree to the update when asked, or update Ollama in My AI, then try again."); }
                 return false;
             }
-            if (err != null && Regex.IsMatch(err, "does not fit|does not exist|not found|no space|read-only file system|newer version|MLX|unauthorized|denied|invalid", RegexOptions.IgnoreCase))
+            if (err != null && Regex.IsMatch(err, "does not fit|sharded|damaged|Access denied|does not exist|not found|no space|read-only file system|newer version|MLX|unauthorized|denied|invalid", RegexOptions.IgnoreCase))
             {
                 s.Say("ERROR: " + (!err.Contains("MLX") ? err
                     : UseWindowsOllama() ? "This model only comes in MLX format, which this Ollama cannot run. Choose another model or size."
@@ -1797,7 +1957,7 @@ static class Installer
         }
         catch { return long.MaxValue; }
     }
-    static bool PullOnce(JobStep s, string model, long room, out string error, out bool stopped, out double got)
+    static bool PullOnce(JobStep s, string model, string parts2, long room, out string error, out bool stopped, out double got)
     {
         string body = Store.Json().Serialize(new Dict { { "model", model }, { "stream", true } });
         string err = null; bool ok = false, stalled = false, loading = false; string last = ""; var parts = new Dictionary<string, double[]>();
@@ -1842,6 +2002,7 @@ static class Installer
                 string f = Path.GetTempFileName(); File.WriteAllText(f, body);
                 Sh.Run("curl.exe", "-sSN http://127.0.0.1:11434/api/pull -d \"@" + f + "\"", line, Jobs.Track, 0); File.Delete(f);
             }
+            else if (parts2 != null) Jobs.Wsl(s, "NAME='" + model + "'\nPARTS='" + parts2 + "'\n" + Models(Store.Resource("split.sh")), line);
             else Jobs.Wsl(s, "curl -sSN http://127.0.0.1:11434/api/pull -d '" + body + "'", line);
         }
         error = big != null && !ok ? big : err; stopped = stalled; got = best; return ok;
@@ -2359,7 +2520,7 @@ static class Server
             case "/api/state":
                 List<Dict> steps; lock (Jobs.Steps) steps = Jobs.Steps.ToArray().Select(s => s.View()).ToList();
                 object saved; Store.Load().TryGetValue("resume", out saved);
-                return new Dict { { "pc", Scan.State }, { "scanning", Scan.Busy }, { "updates", Updates.View() }, { "jobs", steps }, { "running", Jobs.Running }, { "restart", Jobs.NeedsRestart }, { "resume", saved }, { "domain", Private.Domain }, { "tray", Tray.On }, { "version", Version }, { "domainSaved", Private.Saved("domain") }, { "savedCount", Private.SavedCount } };
+                return new Dict { { "pc", Scan.State }, { "scanning", Scan.Busy }, { "updates", Updates.View() }, { "jobs", steps }, { "running", Jobs.Running }, { "restart", Jobs.NeedsRestart }, { "resume", saved }, { "domain", Private.Domain }, { "tray", Tray.On }, { "version", Version }, { "library", Library.Stamp }, { "domainSaved", Private.Saved("domain") }, { "savedCount", Private.SavedCount } };
             case "/api/log":
                 var st = Jobs.Steps.ToArray().FirstOrDefault(s => s.Id == q.Query("id")); if (st == null) return new Dict { { "lines", new string[0] } };
                 lock (st.Log) return new Dict { { "lines", st.Log.ToArray() } };
@@ -2432,23 +2593,15 @@ bool backup = Catalog.B(b, "backup");
                 if (keep) { Tray.Start("http://" + host + "/#" + token, () => quit.Set()); if (!Tray.On) throw new Exception("The icon could not be shown."); } else Tray.Stop();
                 return ok;
             case "/api/restart": Process.Start(new ProcessStartInfo("shutdown.exe", "/r /t 5") { UseShellExecute = false, CreateNoWindow = true }); return ok;
-            case "/api/models": return Live();
+            case "/api/models": Library.Fetch(); return Library.View();
+            case "/api/library": return Library.View();
+            case "/api/speed": return Speed.Do(Catalog.S(b, "what"));
             case "/api/winget": return Search(Catalog.S(b, "q"));
             case "/api/quit": if (Jobs.Running) throw new Exception("An install is still running."); quit.Set(); return ok;
         }
         throw new Exception("Unknown request.");
     }
 
-    // Model names straight from ollama.com, so new releases show up without a new version of this program.
-    static object Live()
-    {
-        using (var w = new WebClient { Encoding = Encoding.UTF8 })
-        {
-            w.Headers["User-Agent"] = "AI-Installer/4";
-            string html = w.DownloadString("https://ollama.com/library?sort=newest");
-            return new Dict { { "models", Parse(html) } };
-        }
-    }
     public static List<Dict> Parse(string html)
     {
         var r = new List<Dict>(); var seen = new HashSet<string>();

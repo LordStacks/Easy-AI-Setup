@@ -6,15 +6,18 @@ A Windows app that installs AI for you. Tick what you want, press Install, and i
 
 ## What it installs
 
-- **93 apps:** assistants such as Claude, ChatGPT and Gemini, code editors, command-line coding agents, image and voice tools, and self-hosted web apps such as Open WebUI, n8n and Dify.
-- **279 models** from the Ollama library, with the sizes that fit your graphics cards marked. One button fetches new releases.
+- **111 apps:** assistants such as Claude, ChatGPT and Gemini, code editors, command-line coding agents, image and voice tools, hardware and drive tools, and self-hosted web apps such as Open WebUI, n8n and Dify.
+- **290 models** from the Ollama library and Hugging Face, with the sizes that fit your graphics cards marked. The list updates itself each time you open the app, and new models are marked.
+- **Top 5 models for each job** on the Home page: cyber security, coding, general purpose, hacking, and data analysis and system coordination. Each list names the source of its order.
 - **Anything else** in the Windows package catalog, or any Ollama or Hugging Face GGUF model by name.
+
+**Obliterated models** are models whose refusals were removed by the person who uploaded them, also known as abliterated or uncensored. They are clearly marked. They will not warn you or say no, so check what they tell you, and use them and the hacking list only for things you are allowed to do, such as testing your own systems. They are community uploads that AI Installer does not check.
 
 Gold, silver and bronze stars mark the three most popular picks in each list. Choosing one as a quick pick also selects what it needs, such as Ollama and a model for n8n.
 
 You can install everything at once, see live progress, and later open, stop or remove what you installed, and update what is out of date. The app looks for updates once when you open it, or when you press Check for updates under My AI. An Update button appears only next to something that has a newer version. After a model is updated, files left over from its older version are deleted. If older leftovers or unfinished downloads are found, My AI shows how much space they use and a Clean up button.
 
-The System page shows processor, memory, graphics card and drive use, what your models and server apps are using, and how full Ubuntu's disk is. It can also make that disk bigger (needs WSL 2.5 or newer), keep the PC from going to sleep and switch the power plan. It reads every 30 seconds, only while the page is open. Under Sharing and startup you can let the app stay in the system tray after its window is closed. Point at the icon for a quick readout.
+The System page shows processor, memory, graphics card and drive use, what your models and server apps are using, and how full Ubuntu's disk is. It can also make that disk bigger (needs WSL 2.5 or newer), keep the PC from going to sleep, switch the power plan, load models faster, measure how fast your model drive reads, and refresh your SSDs (TRIM). It reads every 30 seconds, only while the page is open. Under Sharing and startup you can let the app stay in the system tray after its window is closed. Point at the icon for a quick readout.
 
 ![Choosing models](docs/models.png)
 
@@ -47,11 +50,12 @@ Use a number that suits your PC, then restart.
 - Before installing, the app links to the terms of what you picked and asks you to accept them. Many apps need an account with their maker.
 - Nothing is shared on your network unless you turn it on, and then only on your home network.
 - Ollama has no password, so only share it on a network you trust.
-- Model sizes are estimates.
+- Some model sizes are estimates.
+- Models that come in several files on Hugging Face work only with Ollama in Ubuntu, and with text only.
 
 ## Your details
 
-- AI Installer has no account, no tracking and no ads. It asks only for the passwords of the self-hosted apps that need one, and an optional web address.
+- AI Installer has no account, no tracking and no ads. It asks only for the passwords of the self-hosted apps that need one, and an optional web address. To keep its lists current it asks ollama.com, huggingface.co and the makers' download sites what is new, when you open it or press Check for updates.
 - Both are forgotten when it closes, unless you tick the box to save them. Saved details are encrypted with Windows data protection (DPAPI) for your Windows account.
 - **Not encrypted:** Odysseus, Langflow, Khoj and Open Notebook each keep their own password in a settings file inside Ubuntu, because they need it to run. Anyone with administrator access to the PC can read it, so use a password you don't use elsewhere.
 

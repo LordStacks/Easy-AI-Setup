@@ -1,5 +1,25 @@
 # Changes
 
+## 1.0 (19 December 2026)
+The first release. Versions 4.0 to 4.9 below were test versions.
+
+**Models**
+- Top 5 models for five jobs on the Home page: cyber security, coding, general purpose, hacking, and data analysis and system coordination. Each list names where its order comes from.
+- The five most downloaded obliterated models, clearly marked, with their own list and filter.
+- The list of models updates itself when the app is opened and with Check for updates. New models are marked for two weeks, and popular new obliterated models appear by themselves.
+- Models that come in several files on Hugging Face can be installed, checked and updated. The app downloads and checks the files, and Ollama puts them together.
+- Real download sizes for the models in the top lists.
+- Added: muse-glimmer-1.5, molmoweb2, clef-2, nemotron-3.5-decision, embeddinggemma-biomed, d3.1-nano and Foundation-Sec 8B Reasoning.
+
+**Apps**
+- Added: OpenHands, Agent Zero, goose, goose CLI, Lemonade Server, SearXNG and Qdrant.
+- New group, Speed and tools: llmfit, CrystalDiskMark, CrystalDiskInfo, HWiNFO, GPU-Z, MSI Afterburner, NVCleanstall, WizTree, RAMMap, Process Lasso and Tailscale.
+
+**Speed, on the System page**
+- Load models faster: models stay ready for 30 minutes and are read from the drive in bigger steps. Can be switched off again.
+- Measure how fast the drive with your models reads.
+- Refresh M.2 drives and other SSDs (TRIM).
+
 ## 4.9 (19 December 2026)
 - Installed models that are not in the Ollama library, such as ones from Hugging Face, are listed at the top of the Models page. "Runs well here" also lists every model you already have.
 - The Hugging Face model in Author's Favs is no longer part of the built-in list. Added by hand, it shows like any other model of yours.

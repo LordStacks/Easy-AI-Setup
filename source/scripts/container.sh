@@ -27,6 +27,9 @@ case "$NAME" in
     [ -n "$(get_env $f LANGFLOW_SUPERUSER_PASSWORD)" ] || set_env $f LANGFLOW_SUPERUSER_PASSWORD "$(password)"
     chmod 600 $f
     RUN="$RUN --env-file $f" ;;
+  openhands)
+    # It runs as its own user, which must be able to write in the projects folder.
+    mkdir -p /opt/ai/openhands-projects; chown 10001:10001 /opt/ai/openhands-projects ;;
 esac
 if docker ps -a --format '{{.Names}}' | grep -qx "$NAME"; then
   say "Replacing the old $NAME container. Its data is kept."
